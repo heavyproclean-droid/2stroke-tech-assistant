@@ -11,6 +11,11 @@ import { hasFeature } from "./pro/proManager.js";
 import { initializeKnowledgeBase } from "./pro/knowledgeBase.js";
 import { initializeLocalAccessControls } from "./pro/localAccess.js";
 import { initializeFeedback } from "./feedback.js";
+import {
+  initializeCarburetorGuide,
+  openCarburetorGuide,
+  shouldOfferCarburetorGuide
+} from "./pro/carburetorGuide.js";
 
 /* =====================================
    2-STROKE TECH ASSISTANT
@@ -343,46 +348,6 @@ if (backupLogsBtn) {
 
       URL.revokeObjectURL(url);
 
-    }
-  );
-}
-
-/* =====================================
-   AUDIO PLACEHOLDER
-===================================== */
-
-const startAudioBtn =
-  document.getElementById(
-    "startAudioBtn"
-  );
-
-const stopAudioBtn =
-  document.getElementById(
-    "stopAudioBtn"
-  );
-
-if (startAudioBtn) {
-
-  startAudioBtn.addEventListener(
-    "click",
-    () => {
-
-      alert(
-        "Audio Diagnostics coming soon."
-      );
-    }
-  );
-}
-
-if (stopAudioBtn) {
-
-  stopAudioBtn.addEventListener(
-    "click",
-    () => {
-
-      console.log(
-        "Future audio recording stop."
-      );
     }
   );
 }
@@ -758,6 +723,19 @@ if (
           appendList(card, "Procedure", result.procedure.steps);
         }
 
+        if (shouldOfferCarburetorGuide(result)) {
+          const carburetorGuideButton = document.createElement("button");
+          carburetorGuideButton.type = "button";
+          carburetorGuideButton.className = "carburetor-guide-action";
+          carburetorGuideButton.textContent =
+            "Open enlarged carburetor exploded view";
+          carburetorGuideButton.addEventListener(
+            "click",
+            openCarburetorGuide
+          );
+          card.appendChild(carburetorGuideButton);
+        }
+
         advancedResults.appendChild(card);
       });
 
@@ -778,6 +756,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initializeKnowledgeBase();
   initializeLocalAccessControls();
   initializeFeedback();
+  initializeCarburetorGuide();
 });
 
 showView("homeView");

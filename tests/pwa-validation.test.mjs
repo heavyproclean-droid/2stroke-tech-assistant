@@ -36,7 +36,7 @@ test("all local page, manifest, and service-worker resources exist", () => {
     ...[...html.matchAll(/(?:href|src)="([^"#]+)"/g)].map(match => match[1]),
     ...manifest.icons.map(icon => icon.src),
     ...[...cachedBlock[1].matchAll(/["']([^"']+)["']/g)].map(match => match[1])
-  ];
+  ].filter(reference => !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(reference));
 
   for (const reference of references) {
     assert.ok(existsFromRoot(reference), `missing local resource: ${reference}`);
@@ -46,12 +46,14 @@ test("all local page, manifest, and service-worker resources exist", () => {
 test("the service worker caches the settings module and refreshes the app cache", () => {
   const worker = read("service-worker.js");
 
-  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v8"/);
+  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v9"/);
   assert.match(worker, /"\.\/js\/settings\.js"/);
   assert.match(worker, /"\.\/js\/pro\/upgradeModal\.js"/);
   assert.match(worker, /"\.\/js\/pro\/knowledgeBase\.js"/);
   assert.match(worker, /"\.\/js\/pro\/localAccess\.js"/);
+  assert.match(worker, /"\.\/js\/pro\/carburetorGuide\.js"/);
   assert.match(worker, /"\.\/js\/feedback\.js"/);
+  assert.match(worker, /"\.\/js\/data\/carburetorParts\.js"/);
   assert.match(worker, /"\.\/js\/data\/knowledgeBase\.js"/);
 });
 
@@ -70,6 +72,18 @@ test("advanced diagnostics, service logs, and the knowledge base are Pro-only", 
     html,
     /id="knowledgeView"[^>]*data-pro-only[^>]*data-feature-name="Knowledge Base"/
   );
+});
+
+test("the unused audio-analysis placeholder is removed", () => {
+  const html = read("index.html");
+  const app = read("js/app.js");
+  const styles = read("css/style.css");
+  const features = read("js/pro/proFeatures.js");
+
+  assert.doesNotMatch(html, /audioView|Audio Diagnostics|Audio Analysis/);
+  assert.doesNotMatch(app, /startAudioBtn|stopAudioBtn|audioVisualizer/);
+  assert.doesNotMatch(styles, /#audioResults|#audioVisualizer/);
+  assert.doesNotMatch(features, /AUDIO_DIAGNOSTICS|audioDiagnostics/);
 });
 
 test("diagnostic scoring ranks matching causes without false low-compression evidence", () => {

@@ -1,5 +1,7 @@
 import { scoreEngine }
   from "./engine/scoreEngine.js";
+import { applySettings, initializeSettingsUI }
+  from "./settings.js";
 
 /* =====================================
    2-STROKE TECH ASSISTANT
@@ -754,7 +756,8 @@ if (
 ===================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
-    applySettings();
+  initializeSettingsUI();
+  applySettings();
 });
 
 showView("homeView");

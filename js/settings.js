@@ -6,7 +6,7 @@ const defaultSettings = {
     highContrast: false
 };
 
-function getSettings() {
+export function getSettings() {
     const saved = localStorage.getItem('twoStrokeSettings');
 
     if (!saved) {
@@ -37,7 +37,7 @@ function updateSetting(key, value) {
     applySettings();
 }
 
-function applySettings() {
+export function applySettings() {
     const settings = getSettings();
 
     document.body.classList.toggle(
@@ -66,38 +66,20 @@ function applySettings() {
     );
 }
 
-function initializeSettingsUI() {
-
+export function initializeSettingsUI() {
     const settings = getSettings();
+    const toggles = {
+        darkMode: document.getElementById('darkModeToggle'),
+        gloveMode: document.getElementById('gloveModeToggle'),
+        oneHandMode: document.getElementById('oneHandModeToggle'),
+        largeText: document.getElementById('largeTextToggle'),
+        highContrast: document.getElementById('highContrastToggle')
+    };
 
-    darkModeToggle.checked = settings.darkMode;
-    gloveModeToggle.checked = settings.gloveMode;
-    oneHandModeToggle.checked = settings.oneHandMode;
-    largeTextToggle.checked = settings.largeText;
-    highContrastToggle.checked = settings.highContrast;
-
-    darkModeToggle.addEventListener('change', e => {
-        updateSetting('darkMode', e.target.checked);
-    });
-
-    gloveModeToggle.addEventListener('change', e => {
-        updateSetting('gloveMode', e.target.checked);
-    });
-
-    oneHandModeToggle.addEventListener('change', e => {
-        updateSetting('oneHandMode', e.target.checked);
-    });
-
-    largeTextToggle.addEventListener('change', e => {
-        updateSetting('largeText', e.target.checked);
-    });
-
-    highContrastToggle.addEventListener('change', e => {
-        updateSetting('highContrast', e.target.checked);
+    Object.entries(toggles).forEach(([key, toggle]) => {
+        toggle.checked = settings[key];
+        toggle.addEventListener('change', event => {
+            updateSetting(key, event.target.checked);
+        });
     });
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-    initializeSettingsUI();
-    applySettings();
-});

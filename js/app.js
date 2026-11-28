@@ -9,6 +9,8 @@ import {
 } from "./pro/upgradeModal.js";
 import { hasFeature } from "./pro/proManager.js";
 import { initializeKnowledgeBase } from "./pro/knowledgeBase.js";
+import { initializeLocalAccessControls } from "./pro/localAccess.js";
+import { initializeFeedback } from "./feedback.js";
 
 /* =====================================
    2-STROKE TECH ASSISTANT
@@ -774,6 +776,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initializeSettingsUI();
   applySettings();
   initializeKnowledgeBase();
+  initializeLocalAccessControls();
+  initializeFeedback();
 });
 
 showView("homeView");

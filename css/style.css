@@ -290,6 +290,16 @@ button:disabled {
   margin-bottom: 10px;
 }
 
+#localOwnerAccessToggle {
+  width: auto;
+  margin-right: 8px;
+}
+
+#feedbackEntryCount,
+#feedbackStatus {
+  margin-top: 12px;
+}
+
 /* ==========================
    KNOWLEDGE BASE
 ========================== */

@@ -423,9 +423,11 @@
 
         </ul>
 
-        <button>
+        <button id="openProUpgradeBtn" type="button">
           Unlock Pro
         </button>
+
+        <p id="proPurchaseStatus" class="hidden" role="status"></p>
 
       </section>
 
@@ -483,11 +485,11 @@
 
   </main>
 
-<div id="proModal" class="modal hidden">
+<div id="proModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
 
   <div class="modal-content">
 
-    <h2>🔒 Pro Feature</h2>
+    <h2 id="proModalTitle">🔒 Pro Feature</h2>
 
     <p id="proFeatureName">
       This feature requires Pro.
@@ -500,11 +502,11 @@
       <li>PDF Reports</li>
     </ul>
 
-    <button id="upgradeBtn">
+    <button id="upgradeBtn" type="button">
       Upgrade to Pro
     </button>
 
-    <button id="closeModalBtn">
+    <button id="closeModalBtn" type="button">
       Maybe Later
     </button>
 

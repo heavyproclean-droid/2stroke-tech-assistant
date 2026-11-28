@@ -53,6 +53,23 @@ test("the service worker caches the settings module and refreshes the app cache"
   assert.match(worker, /"\.\/js\/data\/knowledgeBase\.js"/);
 });
 
+test("advanced diagnostics, service logs, and the knowledge base are Pro-only", () => {
+  const html = read("index.html");
+
+  assert.match(
+    html,
+    /id="advancedView"[^>]*data-pro-only[^>]*data-feature-name="Advanced Diagnostics"/
+  );
+  assert.match(
+    html,
+    /id="serviceLogView"[^>]*data-pro-only[^>]*data-feature-name="Service Logs"/
+  );
+  assert.match(
+    html,
+    /id="knowledgeView"[^>]*data-pro-only[^>]*data-feature-name="Knowledge Base"/
+  );
+});
+
 test("diagnostic scoring ranks matching causes without false low-compression evidence", () => {
   const results = scoreEngine({ noStart: true, compression: null });
 

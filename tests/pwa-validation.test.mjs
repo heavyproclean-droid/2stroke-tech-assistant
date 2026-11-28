@@ -43,6 +43,13 @@ test("all local page, manifest, and service-worker resources exist", () => {
   }
 });
 
+test("the service worker caches the settings module and refreshes the app cache", () => {
+  const worker = read("service-worker.js");
+
+  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v5"/);
+  assert.match(worker, /"\.\/js\/settings\.js"/);
+});
+
 test("diagnostic scoring ranks matching causes without false low-compression evidence", () => {
   const results = scoreEngine({ noStart: true, compression: null });
 

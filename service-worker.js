@@ -1,4 +1,4 @@
-const CACHE_NAME = "2stroke-tech-v7";
+const CACHE_NAME = "2stroke-tech-v8";
 
 const FILES_TO_CACHE = [
   "./",
@@ -12,6 +12,8 @@ const FILES_TO_CACHE = [
   "./js/pro/upgradeModal.js",
   "./js/pro/proManager.js",
   "./js/pro/knowledgeBase.js",
+  "./js/pro/localAccess.js",
+  "./js/feedback.js",
 
   "./js/engine/diagnostics.js",
   "./js/engine/scoreEngine.js",

@@ -46,6 +46,10 @@
         🔒 Knowledge Base (Pro)
       </li>
 
+      <li data-view="feedbackView">
+        💬 Send Feedback
+      </li>
+
       <li data-view="settingsView">
         ⚙ Settings
       </li>
@@ -114,6 +118,10 @@
 
         <button data-view="knowledgeView">
           🔒 Knowledge Base (Pro)
+        </button>
+
+        <button data-view="feedbackView">
+          💬 Send Feedback
         </button>
 
       </section>
@@ -486,11 +494,66 @@
 
         </ul>
 
+        <h3>Owner / Tester Access</h3>
+        <p>
+          Turn on all Pro screens in this browser so you or a test technician
+          can review the full app.
+        </p>
+        <label for="localOwnerAccessToggle">
+          <input id="localOwnerAccessToggle" type="checkbox">
+          Enable owner/test access on this device
+        </label>
+        <p id="localOwnerAccessStatus" role="status" aria-live="polite"></p>
+        <p class="knowledge-note">
+          This setting is stored only in this browser. Anyone using this device
+          can change it; it is not a secure account or paid subscription.
+        </p>
+
         <button id="openProUpgradeBtn" type="button">
           Unlock Pro
         </button>
 
         <p id="proPurchaseStatus" class="hidden" role="status"></p>
+
+      </section>
+
+    </div>
+
+    <!-- FEEDBACK -->
+
+    <div id="feedbackView" class="view hidden">
+
+      <section class="card">
+
+        <h2>Send Feedback</h2>
+        <p>
+          Feedback is saved in this browser only. Export the report and send
+          it to the app owner. Please do not include customer personal information.
+        </p>
+
+        <form id="feedbackForm">
+          <label for="feedbackCategory">What is your feedback about?</label>
+          <select id="feedbackCategory" required>
+            <option value="">Select a topic</option>
+            <option value="Overall experience">Overall experience</option>
+            <option value="Diagnostics">Diagnostics</option>
+            <option value="Service logs">Service logs</option>
+            <option value="Knowledge Base and parts">Knowledge Base and parts</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <label for="feedbackMessage">Feedback</label>
+          <textarea id="feedbackMessage" rows="5" required
+            placeholder="What worked, what was confusing, or what should change?"></textarea>
+
+          <button type="submit">Save Feedback</button>
+        </form>
+
+        <p id="feedbackStatus" role="status" aria-live="polite"></p>
+        <p id="feedbackEntryCount"></p>
+        <button id="exportFeedbackBtn" type="button" disabled>
+          Export Feedback
+        </button>
 
       </section>
 

@@ -241,8 +241,7 @@ button:disabled {
 ========================== */
 
 #diagnosticResult,
-#advancedResults,
-#audioResults {
+#advancedResults {
   margin-top: 15px;
   padding: 15px;
   border-radius: 8px;
@@ -263,19 +262,6 @@ button:disabled {
 
 .diagnosis-card ul {
   padding-left: 20px;
-}
-
-/* ==========================
-   AUDIO
-========================== */
-
-#audioVisualizer {
-  width: 100%;
-  height: 120px;
-  margin-top: 15px;
-  border: 2px solid #444;
-  border-radius: 8px;
-  background: #000;
 }
 
 /* ==========================
@@ -366,6 +352,92 @@ button:disabled {
   margin: 4px 0;
 }
 
+#carburetorGuideModal .carburetor-guide-content {
+  width: 96%;
+  max-width: 1100px;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.close-guide-button {
+  width: auto;
+  float: right;
+  margin: 0 0 12px 12px;
+}
+
+.carb-diagram-scroll {
+  overflow-x: auto;
+  margin: 16px 0;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface-alt);
+}
+
+.carburetor-exploded-diagram {
+  display: block;
+  width: 100%;
+  min-width: 920px;
+  height: auto;
+}
+
+.carb-connector {
+  stroke: var(--border-color);
+  stroke-width: 3;
+  stroke-dasharray: 6 6;
+}
+
+.carb-diagram-part {
+  cursor: pointer;
+}
+
+.carb-diagram-part rect {
+  fill: var(--surface-color);
+  stroke: #d32f2f;
+  stroke-width: 2;
+}
+
+.carb-diagram-part text {
+  fill: var(--text-color);
+  font: 14px Arial, Helvetica, sans-serif;
+}
+
+.carb-diagram-part:focus rect,
+.carb-diagram-part.selected rect {
+  stroke: #1b5e20;
+  stroke-width: 4;
+}
+
+.carburetor-guide-columns {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.8fr) minmax(280px, 1.2fr);
+  gap: 16px;
+}
+
+.carburetor-part-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 6px;
+}
+
+.carb-part-name {
+  text-align: left;
+  margin: 0;
+}
+
+.carb-part-name.selected {
+  outline: 3px solid #1b5e20;
+}
+
+.carburetor-source-links a {
+  display: block;
+  margin: 8px 0;
+  color: #1565c0;
+}
+
+.carburetor-guide-action {
+  margin-top: 16px;
+}
+
 /* ==========================
    MOBILE
 ========================== */
@@ -388,6 +460,10 @@ button:disabled {
   select,
   textarea {
     min-height: 48px;
+  }
+
+  .carburetor-guide-columns {
+    grid-template-columns: 1fr;
   }
 }
 

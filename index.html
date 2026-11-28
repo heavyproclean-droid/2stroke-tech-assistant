@@ -34,10 +34,6 @@
         🔒 Advanced Diagnostics (Pro)
       </li>
 
-      <li data-view="audioView">
-        🎤 Audio Diagnostics
-      </li>
-
       <li data-view="serviceLogView">
         🔒 Service Logs (Pro)
       </li>
@@ -106,10 +102,6 @@
 
         <button data-view="advancedView">
           🔒 Advanced Diagnostics (Pro)
-        </button>
-
-        <button data-view="audioView">
-          🎤 Audio Diagnostics
         </button>
 
         <button data-view="serviceLogView">
@@ -267,47 +259,6 @@
 
 </div>
 
-    <!-- AUDIO -->
-
-    <div id="audioView" class="view hidden">
-
-      <section class="card">
-
-        <h2>Audio Diagnostics</h2>
-
-        <p>
-          Record engine audio and analyze running
-          characteristics.
-        </p>
-
-        <button id="startAudioBtn">
-          🎤 Start Recording
-        </button>
-
-        <button
-          id="stopAudioBtn"
-          disabled>
-
-          Stop Recording
-
-        </button>
-
-        <canvas
-          id="audioVisualizer"
-          width="300"
-          height="100">
-        </canvas>
-
-        <div id="audioResults">
-
-          Audio Diagnostics Coming Soon
-
-        </div>
-
-      </section>
-
-    </div>
-
     <!-- SERVICE LOG -->
 
     <div id="serviceLogView" class="view hidden" data-pro-only data-feature-name="Service Logs">
@@ -365,6 +316,15 @@
         <p class="knowledge-note">
           Generic reference only; this is not an OEM service drawing.
         </p>
+
+        <h3>Carburetor Exploded View</h3>
+        <p>
+          Explore common diaphragm-carburetor parts. Select a part for its
+          function and identification notes.
+        </p>
+        <button type="button" data-open-carburetor-guide>
+          Open Carburetor Exploded View
+        </button>
 
         <svg id="explodedParts" class="exploded-diagram" viewBox="0 0 760 250"
           role="group" aria-labelledby="fuelDiagramTitle"
@@ -481,8 +441,6 @@
         <ul>
 
           <li>Advanced Diagnostics</li>
-
-          <li>Audio Analysis</li>
 
           <li>Equipment Database</li>
 
@@ -623,7 +581,6 @@
 
     <ul>
       <li>Advanced Diagnostics</li>
-      <li>Audio Diagnostics</li>
       <li>Machine History</li>
       <li>PDF Reports</li>
       <li>Knowledge Base and model-specific part-number guidance</li>
@@ -639,6 +596,145 @@
 
   </div>
 
+</div>
+
+<div id="carburetorGuideModal" class="modal hidden" role="dialog" aria-modal="true"
+  aria-labelledby="carburetorGuideTitle" aria-describedby="carburetorGuideDescription">
+  <div class="modal-content carburetor-guide-content">
+    <button id="closeCarburetorGuideBtn" class="close-guide-button" type="button">
+      Close
+    </button>
+    <h2 id="carburetorGuideTitle">Diaphragm Carburetor Exploded View</h2>
+    <p id="carburetorGuideDescription">
+      Original generic reference diagram, not an OEM drawing or exact assembly
+      sequence. It covers common diaphragm-carburetor components; layouts, gasket
+      order, settings, and service kits vary. Identify the full stamped model first.
+    </p>
+
+    <div class="carb-diagram-scroll" role="region" tabindex="0"
+      aria-label="Scrollable exploded carburetor diagram">
+      <svg id="carburetorExplodedDiagram" class="carburetor-exploded-diagram"
+        viewBox="0 0 1100 360" role="group" aria-label="Clickable generic carburetor components">
+      <path class="carb-connector" d="M140 86 H165 M285 86 H310 M430 86 H455 M575 86 H630 M750 86 H775 M895 86 H920" />
+      <g class="carb-diagram-part" data-carb-part-id="pump-cover" role="button" tabindex="0" aria-label="01 Fuel-pump cover">
+        <rect x="20" y="45" width="120" height="82" rx="8" />
+        <text x="80" y="78" text-anchor="middle">01</text>
+        <text x="80" y="102" text-anchor="middle">Pump cover</text>
+      </g>
+      <g class="carb-diagram-part" data-carb-part-id="pump-gasket" role="button" tabindex="0" aria-label="02 Pump gasket">
+        <rect x="165" y="45" width="120" height="82" rx="8" />
+        <text x="225" y="78" text-anchor="middle">02</text>
+        <text x="225" y="102" text-anchor="middle">Pump gasket</text>
+      </g>
+      <g class="carb-diagram-part" data-carb-part-id="pump-diaphragm" role="button" tabindex="0" aria-label="03 Fuel-pump diaphragm">
+        <rect x="310" y="45" width="120" height="82" rx="8" />
+        <text x="370" y="78" text-anchor="middle">03</text>
+        <text x="370" y="102" text-anchor="middle">Pump diaphragm</text>
+      </g>
+      <g class="carb-diagram-part" data-carb-part-id="carburetor-body" role="button" tabindex="0" aria-label="04 Carburetor body">
+        <rect x="455" y="45" width="120" height="82" rx="8" />
+        <text x="515" y="78" text-anchor="middle">04</text>
+        <text x="515" y="102" text-anchor="middle">Carb body</text>
+      </g>
+      <g class="carb-diagram-part" data-carb-part-id="metering-diaphragm" role="button" tabindex="0" aria-label="09 Metering diaphragm">
+        <rect x="630" y="45" width="120" height="82" rx="8" />
+        <text x="690" y="78" text-anchor="middle">09</text>
+        <text x="690" y="102" text-anchor="middle">Metering diaphragm</text>
+      </g>
+      <g class="carb-diagram-part" data-carb-part-id="metering-gasket" role="button" tabindex="0" aria-label="10 Metering-cover gasket">
+        <rect x="775" y="45" width="120" height="82" rx="8" />
+        <text x="835" y="78" text-anchor="middle">10</text>
+        <text x="835" y="102" text-anchor="middle">Metering gasket</text>
+      </g>
+      <g class="carb-diagram-part" data-carb-part-id="metering-cover" role="button" tabindex="0" aria-label="11 Metering cover">
+        <rect x="920" y="45" width="120" height="82" rx="8" />
+        <text x="980" y="78" text-anchor="middle">11</text>
+        <text x="980" y="102" text-anchor="middle">Metering cover</text>
+      </g>
+
+      <path class="carb-connector" d="M145 245 H165 M300 245 H320 M455 245 H475 M610 245 H630 M765 245 H785 M920 245 H940" />
+      <g class="carb-diagram-part" data-carb-part-id="fuel-strainer" role="button" tabindex="0" aria-label="05 Fuel strainer">
+        <rect x="20" y="205" width="125" height="82" rx="8" />
+        <text x="82" y="238" text-anchor="middle">05</text>
+        <text x="82" y="262" text-anchor="middle">Fuel strainer</text>
+      </g>
+      <g class="carb-diagram-part" data-carb-part-id="inlet-needle" role="button" tabindex="0" aria-label="06 Inlet needle">
+        <rect x="165" y="205" width="135" height="82" rx="8" />
+        <text x="232" y="238" text-anchor="middle">06</text>
+        <text x="232" y="262" text-anchor="middle">Inlet needle</text>
+      </g>
+      <g class="carb-diagram-part" data-carb-part-id="metering-spring" role="button" tabindex="0" aria-label="07 Metering spring">
+        <rect x="320" y="205" width="135" height="82" rx="8" />
+        <text x="387" y="238" text-anchor="middle">07</text>
+        <text x="387" y="262" text-anchor="middle">Metering spring</text>
+      </g>
+      <g class="carb-diagram-part" data-carb-part-id="metering-lever" role="button" tabindex="0" aria-label="08 Metering lever">
+        <rect x="475" y="205" width="135" height="82" rx="8" />
+        <text x="542" y="238" text-anchor="middle">08</text>
+        <text x="542" y="262" text-anchor="middle">Metering lever</text>
+      </g>
+      <g class="carb-diagram-part" data-carb-part-id="throttle-shaft" role="button" tabindex="0" aria-label="12 Throttle plate and shaft">
+        <rect x="630" y="205" width="135" height="82" rx="8" />
+        <text x="697" y="238" text-anchor="middle">12</text>
+        <text x="697" y="262" text-anchor="middle">Throttle plate</text>
+      </g>
+      <g class="carb-diagram-part" data-carb-part-id="choke-shaft" role="button" tabindex="0" aria-label="13 Choke plate and shaft">
+        <rect x="785" y="205" width="135" height="82" rx="8" />
+        <text x="852" y="238" text-anchor="middle">13</text>
+        <text x="852" y="262" text-anchor="middle">Choke plate</text>
+      </g>
+      <g class="carb-diagram-part" data-carb-part-id="mixture-needles" role="button" tabindex="0" aria-label="14 Mixture needles">
+        <rect x="940" y="205" width="135" height="82" rx="8" />
+        <text x="1007" y="238" text-anchor="middle">14</text>
+        <text x="1007" y="262" text-anchor="middle">Mixture needles</text>
+      </g>
+      </svg>
+    </div>
+
+    <div class="carburetor-guide-columns">
+      <div>
+        <h3>Clickable Part Names</h3>
+        <div id="carburetorPartList" class="carburetor-part-list"></div>
+      </div>
+      <div>
+        <div id="carburetorPartDetails" class="part-details" aria-live="polite">
+          <p>Select a numbered part to see its function and service notes.</p>
+        </div>
+        <h3>Find the Correct Part Number</h3>
+        <p>
+          There is no single part number for a “standard” two-stroke carburetor.
+          Read the complete carburetor model and suffix; then match it in the
+          manufacturer catalog. These official catalogs include model-specific parts.
+        </p>
+        <p>
+          Common service items include a carburetor-specific gasket/diaphragm kit,
+          inlet needle, and fuel strainer. Kit numbers are not universal, so verify
+          the model before ordering.
+        </p>
+        <p>
+          Example only: <strong>Walbro K10-WAT</strong> is an official complete
+          repair-kit number. It is not a universal fit; confirm the stamped
+          carburetor model in Walbro's lookup before ordering.
+          <a href="https://shop.walbro.com/products/complete-carburetor-repair-kit-1"
+            target="_blank" rel="noopener noreferrer">View the Walbro K10-WAT kit</a>
+        </p>
+        <p class="carburetor-source-links">
+          <a href="https://walbro.spread.name/" target="_blank" rel="noopener noreferrer">
+            Walbro carburetor and kit catalog
+          </a>
+          <a href="https://www.walbro.com/technical-information/" target="_blank" rel="noopener noreferrer">
+            Walbro service manuals and WT-series exploded views
+          </a>
+          <a href="https://www.zamacorp.com/parts-service/" target="_blank" rel="noopener noreferrer">
+            ZAMA model parts and service catalog
+          </a>
+          <a href="https://www.zamacorp.com/technical-support/disassembly-servicing-types-c1u-c1q-m-c2-c3-c3a-m/" target="_blank" rel="noopener noreferrer">
+            ZAMA C1U/C1Q-family service guide
+          </a>
+        </p>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script src="js/engine/diagnostics.js"></script>

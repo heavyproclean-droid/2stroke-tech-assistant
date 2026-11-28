@@ -1,4 +1,4 @@
-const CACHE_NAME = "2stroke-tech-v8";
+const CACHE_NAME = "2stroke-tech-v9";
 
 const FILES_TO_CACHE = [
   "./",
@@ -13,6 +13,7 @@ const FILES_TO_CACHE = [
   "./js/pro/proManager.js",
   "./js/pro/knowledgeBase.js",
   "./js/pro/localAccess.js",
+  "./js/pro/carburetorGuide.js",
   "./js/feedback.js",
 
   "./js/engine/diagnostics.js",
@@ -26,6 +27,7 @@ const FILES_TO_CACHE = [
   "./js/data/causes.js",
   "./js/data/repairs.js",
   "./js/data/procedures.js",
+  "./js/data/carburetorParts.js",
   "./js/data/knowledgeBase.js",
 
   "./assets/favicon-32.png",

@@ -7,6 +7,8 @@ import {
   initializeUpgradeModal,
   showUpgradeModal
 } from "./pro/upgradeModal.js";
+import { hasFeature } from "./pro/proManager.js";
+import { initializeKnowledgeBase } from "./pro/knowledgeBase.js";
 
 /* =====================================
    2-STROKE TECH ASSISTANT
@@ -41,12 +43,20 @@ const views = document.querySelectorAll(".view");
 
 function showView(viewId) {
 
+  const selectedView = document.getElementById(viewId);
+  if (
+    selectedView &&
+    selectedView.hasAttribute("data-pro-only") &&
+    !hasFeature(selectedView.dataset.featureName)
+  ) {
+    sideMenu.classList.remove("open");
+    showUpgradeModal(selectedView.dataset.featureName || "Pro Feature");
+    return;
+  }
+
   views.forEach(view => {
     view.classList.add("hidden");
   });
-
-  const selectedView =
-    document.getElementById(viewId);
 
   if (selectedView) {
     selectedView.classList.remove("hidden");
@@ -763,6 +773,7 @@ if (
 document.addEventListener('DOMContentLoaded', () => {
   initializeSettingsUI();
   applySettings();
+  initializeKnowledgeBase();
 });
 
 showView("homeView");

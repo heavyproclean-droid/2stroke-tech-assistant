@@ -291,6 +291,72 @@ button:disabled {
 }
 
 /* ==========================
+   KNOWLEDGE BASE
+========================== */
+
+#knowledgeView h3 {
+  margin: 20px 0 8px;
+}
+
+.knowledge-note {
+  color: var(--text-color);
+  font-size: 0.9rem;
+  margin: 8px 0;
+  opacity: 0.75;
+}
+
+.exploded-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 12px 0;
+}
+
+.diagram-connector {
+  fill: none;
+  stroke: var(--border-color);
+  stroke-width: 3;
+  stroke-dasharray: 6 6;
+}
+
+.diagram-part {
+  cursor: pointer;
+}
+
+.diagram-part rect {
+  fill: var(--surface-color);
+  stroke: #d32f2f;
+  stroke-width: 2;
+}
+
+.diagram-part text {
+  fill: var(--text-color);
+  font: 14px Arial, Helvetica, sans-serif;
+}
+
+.diagram-part:focus rect {
+  stroke: #1b5e20;
+  stroke-width: 4;
+}
+
+.part-details,
+.part-search-results {
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  margin: 12px 0;
+}
+
+.part-details h4 {
+  margin-bottom: 6px;
+}
+
+.part-result {
+  text-align: left;
+  margin: 4px 0;
+}
+
+/* ==========================
    MOBILE
 ========================== */
 

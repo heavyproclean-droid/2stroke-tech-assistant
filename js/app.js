@@ -2,6 +2,11 @@ import { scoreEngine }
   from "./engine/scoreEngine.js";
 import { applySettings, initializeSettingsUI }
   from "./settings.js";
+import {
+  hideUpgradeModal,
+  initializeUpgradeModal,
+  showUpgradeModal
+} from "./pro/upgradeModal.js";
 
 /* =====================================
    2-STROKE TECH ASSISTANT
@@ -761,6 +766,36 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 showView("homeView");
+
+const proPurchaseStatus =
+  document.getElementById("proPurchaseStatus");
+
+const openProUpgradeBtn =
+  document.getElementById("openProUpgradeBtn");
+
+if (openProUpgradeBtn) {
+  openProUpgradeBtn.addEventListener("click", () => {
+    if (proPurchaseStatus) {
+      proPurchaseStatus.textContent = "";
+      proPurchaseStatus.classList.add("hidden");
+    }
+
+    showUpgradeModal("Unlock Pro");
+  });
+}
+
+initializeUpgradeModal({
+  onUpgrade: () => {
+    hideUpgradeModal();
+    showView("proView");
+
+    if (proPurchaseStatus) {
+      proPurchaseStatus.textContent =
+        "Pro purchases are not available in this version yet.";
+      proPurchaseStatus.classList.remove("hidden");
+    }
+  }
+});
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

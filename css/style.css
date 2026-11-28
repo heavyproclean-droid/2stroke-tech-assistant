@@ -48,6 +48,10 @@ body {
   z-index: 9999;
 }
 
+.modal.hidden {
+  display: none;
+}
+
 .modal-content {
   background: white;
   padding: 1.5rem;

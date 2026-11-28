@@ -1,3 +1,14 @@
+:root {
+  color-scheme: light;
+  --page-bg: #f4f4f4;
+  --text-color: #1a1a1a;
+  --surface-color: #ffffff;
+  --surface-alt: #eeeeee;
+  --control-bg: #ffffff;
+  --border-color: #999999;
+  --surface-hover: #dddddd;
+}
+
 /* ==========================
    GLOBAL
 ========================== */
@@ -9,8 +20,8 @@
 }
 
 body {
-  background: #121212;
-  color: #ffffff;
+  background: var(--page-bg);
+  color: var(--text-color);
   font-family: Arial, Helvetica, sans-serif;
   line-height: 1.5;
 }
@@ -78,11 +89,11 @@ body {
   left: -280px;
   width: 280px;
   height: 100%;
-  background: #1e1e1e;
+  background: var(--surface-color);
   z-index: 9999;
   transition: left 0.3s ease;
   overflow-y: auto;
-  border-right: 2px solid #333;
+  border-right: 2px solid var(--border-color);
 }
 
 .side-menu.open {
@@ -95,7 +106,7 @@ body {
   font-size: 1.5rem;
   border: none;
   background: none;
-  color: white;
+  color: var(--text-color);
   padding: 15px;
   cursor: pointer;
 }
@@ -106,17 +117,17 @@ body {
 
 .side-menu li {
   padding: 15px 20px;
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--border-color);
   cursor: pointer;
   transition: background 0.2s ease;
 }
 
 .side-menu li:hover {
-  background: #333;
+  background: var(--surface-hover);
 }
 
 .side-menu li:active {
-  background: #444;
+  background: var(--surface-hover);
 }
 
 /* ==========================
@@ -132,7 +143,7 @@ body {
 ========================== */
 
 .card {
-  background: #1f1f1f;
+  background: var(--surface-color);
   border-radius: 12px;
   padding: 20px;
   margin-bottom: 20px;
@@ -161,8 +172,8 @@ textarea {
   padding: 12px;
   border: none;
   border-radius: 8px;
-  background: #2b2b2b;
-  color: white;
+  background: var(--control-bg);
+  color: var(--text-color);
   margin-bottom: 10px;
 }
 
@@ -210,13 +221,13 @@ button:disabled {
   margin-top: 15px;
   padding: 15px;
   border-radius: 8px;
-  background: #2b2b2b;
+  background: var(--surface-alt);
 }
 
 .diagnosis-card {
   margin-top: 15px;
   padding: 15px;
-  border: 1px solid #444;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
 }
 
@@ -280,38 +291,86 @@ button:disabled {
 }
 
 /* ==========================
-   FUTURE SETTINGS CLASSES
+   SETTINGS
 ========================== */
 
-.dark-mode {
-    background: #121212;
-    color: #ffffff;
+body.dark-mode {
+  --page-bg: #121212;
+  --text-color: #ffffff;
+  --surface-color: #1f1f1f;
+  --surface-alt: #2b2b2b;
+  --control-bg: #2b2b2b;
+  --border-color: #444444;
+  --surface-hover: #333333;
+  color-scheme: dark;
 }
 
-.large-text {
+body.large-text {
+  font-size: 1.25rem;
+}
+
+.large-text button,
+.large-text input,
+.large-text select,
+.large-text textarea,
+.large-text .app-header h1,
+.large-text .card h2,
+.large-text h3,
+.large-text h4 {
+  font-size: 1.2em;
+}
+
+.glove-mode button {
+  min-height: 64px;
   font-size: 1.15rem;
 }
 
-.glove-mode button,
-.glove-mode .btn,
-.glove-mode .menu-button {
-    min-height: 60px;
-    font-size: 1.2rem;
+.glove-mode input,
+.glove-mode select,
+.glove-mode textarea {
+  min-height: 56px;
 }
 
-.high-contrast {
-    background: #000;
-    color: #fff;
+body.high-contrast {
+  --page-bg: #000000;
+  --text-color: #ffffff;
+  --surface-color: #000000;
+  --surface-alt: #000000;
+  --control-bg: #000000;
+  --border-color: #ffffff;
+  --surface-hover: #222222;
+  color-scheme: dark;
 }
 
-.high-contrast button {
-    border: 2px solid #fff;
+.high-contrast button,
+.high-contrast input,
+.high-contrast select,
+.high-contrast textarea {
+  border: 2px solid #ffffff;
 }
 
-.one-hand-mode .bottom-nav {
-    bottom: 0;
-    position: fixed;
+.high-contrast :focus-visible {
+  outline: 3px solid #ffff00;
+  outline-offset: 2px;
 }
+
+.one-hand-mode .container {
+  padding-bottom: 6rem;
+}
+
+.one-hand-mode #menuBtn {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 10001;
+  width: 64px;
+  height: 64px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
 .symptom-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -323,8 +382,8 @@ button:disabled {
   min-height: 60px;
   border: none;
   border-radius: 10px;
-  background: #444;
-  color: white;
+  background: var(--surface-alt);
+  color: var(--text-color);
   font-weight: bold;
   cursor: pointer;
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "2stroke-tech-v6";
+const CACHE_NAME = "2stroke-tech-v7";
 
 const FILES_TO_CACHE = [
   "./",
@@ -10,6 +10,8 @@ const FILES_TO_CACHE = [
   "./js/app.js",
   "./js/settings.js",
   "./js/pro/upgradeModal.js",
+  "./js/pro/proManager.js",
+  "./js/pro/knowledgeBase.js",
 
   "./js/engine/diagnostics.js",
   "./js/engine/scoreEngine.js",
@@ -22,6 +24,7 @@ const FILES_TO_CACHE = [
   "./js/data/causes.js",
   "./js/data/repairs.js",
   "./js/data/procedures.js",
+  "./js/data/knowledgeBase.js",
 
   "./assets/favicon-32.png",
   "./assets/icon-192.png",

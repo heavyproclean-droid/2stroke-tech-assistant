@@ -43,7 +43,7 @@
       </li>
 
       <li data-view="knowledgeView">
-        📚 Knowledge Base
+        🔒 Knowledge Base (Pro)
       </li>
 
       <li data-view="settingsView">
@@ -113,7 +113,7 @@
         </button>
 
         <button data-view="knowledgeView">
-          📚 Knowledge Base
+          🔒 Knowledge Base (Pro)
         </button>
 
       </section>
@@ -342,21 +342,84 @@
 
     <!-- KNOWLEDGE BASE -->
 
-    <div id="knowledgeView" class="view hidden">
+    <div id="knowledgeView" class="view hidden" data-pro-only data-feature-name="Knowledge Base">
 
       <section class="card">
 
         <h2>Knowledge Base</h2>
 
-        <button>Carburetors</button>
+        <p>
+          Select a component in this illustrative fuel-system view to see
+          what it does and how to identify its model-specific replacement.
+        </p>
 
-        <button>Exploded Views</button>
+        <h3>Fuel System Exploded View</h3>
+        <p class="knowledge-note">
+          Generic reference only; this is not an OEM service drawing.
+        </p>
 
-        <button>Fuel Systems</button>
+        <svg id="explodedParts" class="exploded-diagram" viewBox="0 0 760 250"
+          role="group" aria-labelledby="fuelDiagramTitle"
+          aria-describedby="fuelDiagramDescription">
+          <title id="fuelDiagramTitle">Interactive fuel-system parts diagram</title>
+          <desc id="fuelDiagramDescription">
+            Select a labeled component to view its function and part-number guidance.
+            Illustrative layout; equipment configurations vary.
+          </desc>
+          <path class="diagram-connector" d="M170 72 H220 M360 72 H410 M550 72 H600" />
+          <path class="diagram-connector" d="M170 178 H220 M360 178 H410" />
+          <path class="diagram-connector" d="M480 112 V138" />
+          <g class="diagram-part" data-part-id="fuel-filter" role="button" tabindex="0"
+            aria-label="Select fuel filter, reference KB-01">
+            <rect x="30" y="45" width="140" height="54" rx="8" />
+            <text x="100" y="67" text-anchor="middle">KB-01</text>
+            <text x="100" y="85" text-anchor="middle">Fuel filter</text>
+          </g>
+          <g class="diagram-part" data-part-id="fuel-line" role="button" tabindex="0"
+            aria-label="Select fuel line, reference KB-02">
+            <rect x="220" y="45" width="140" height="54" rx="8" />
+            <text x="290" y="67" text-anchor="middle">KB-02</text>
+            <text x="290" y="85" text-anchor="middle">Fuel line</text>
+          </g>
+          <g class="diagram-part" data-part-id="carburetor" role="button" tabindex="0"
+            aria-label="Select carburetor, reference KB-04">
+            <rect x="410" y="45" width="140" height="67" rx="8" />
+            <text x="480" y="70" text-anchor="middle">KB-04</text>
+            <text x="480" y="91" text-anchor="middle">Carburetor</text>
+          </g>
+          <g class="diagram-part" data-part-id="primer-bulb" role="button" tabindex="0"
+            aria-label="Select primer bulb, reference KB-03">
+            <rect x="600" y="45" width="140" height="54" rx="8" />
+            <text x="670" y="67" text-anchor="middle">KB-03</text>
+            <text x="670" y="85" text-anchor="middle">Primer bulb</text>
+          </g>
+          <g class="diagram-part" data-part-id="air-filter" role="button" tabindex="0"
+            aria-label="Select air filter, reference KB-05">
+            <rect x="220" y="151" width="140" height="54" rx="8" />
+            <text x="290" y="173" text-anchor="middle">KB-05</text>
+            <text x="290" y="191" text-anchor="middle">Air filter</text>
+          </g>
+          <g class="diagram-part" data-part-id="intake-manifold" role="button" tabindex="0"
+            aria-label="Select intake manifold, reference KB-06">
+            <rect x="410" y="151" width="140" height="54" rx="8" />
+            <text x="480" y="173" text-anchor="middle">KB-06</text>
+            <text x="480" y="191" text-anchor="middle">Intake manifold</text>
+          </g>
+        </svg>
 
-        <button>Ignition Systems</button>
+        <div id="partDetails" class="part-details" aria-live="polite">
+          <p>Select a part to view its function and part-number guidance.</p>
+        </div>
 
-        <button>Common Failures</button>
+        <h3>Search Parts</h3>
+        <label for="partSearch">Search by part name, function, or reference number</label>
+        <input id="partSearch" type="search" autocomplete="off"
+          placeholder="Part name, function, or KB reference">
+        <div id="partSearchResults" class="part-search-results" aria-live="polite"></div>
+        <p class="knowledge-note">
+          This general reference does not include OEM numbers. Exact part numbers
+          vary by make, model, and serial number; confirm them in the manufacturer's catalog.
+        </p>
 
       </section>
 
@@ -415,7 +478,7 @@
 
           <li>Equipment Database</li>
 
-          <li>Exploded Views</li>
+          <li>Knowledge Base with clickable exploded views and part-number guidance</li>
 
           <li>Service Log Backup</li>
 
@@ -500,6 +563,7 @@
       <li>Audio Diagnostics</li>
       <li>Machine History</li>
       <li>PDF Reports</li>
+      <li>Knowledge Base and model-specific part-number guidance</li>
     </ul>
 
     <button id="upgradeBtn" type="button">

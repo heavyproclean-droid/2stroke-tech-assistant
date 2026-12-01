@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 import { scoreEngine } from "../js/engine/scoreEngine.js";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -29,11 +30,26 @@ test("guided checks avoid generic compression and overheating diagnoses", () => 
   const diagnostics = read("js/engine/diagnostics.js");
   const procedures = read("js/data/procedures.js");
 
-  assert.match(app, /overheat: "overheat_cooling"/);
+  assert.match(read("js/guidedDiagnostics.js"), /overheat: "overheat_cooling"/);
   assert.match(diagnostics, /compression_spec_check/);
   assert.match(diagnostics, /overheat_unresolved/);
   assert.doesNotMatch(diagnostics, /probability:\s*\d+/);
   assert.doesNotMatch(procedures, /10 turns from thread engagement/);
+});
+
+test("every guided answer points to a real step and unknown model is supported", () => {
+  const source = read("js/engine/diagnostics.js");
+  const context = { window: {} };
+  runInNewContext(source, context);
+  const tree = context.window.diagnosticTree;
+  for (const [nodeId, node] of Object.entries(tree)) {
+    for (const option of node.options || []) {
+      assert.ok(tree[option.next], `${nodeId} points to missing step ${option.next}`);
+    }
+  }
+  assert.match(read("index.html"), /<option value="unsure">/);
+  assert.match(read("js/guidedDiagnostics.js"), /unsure: "not_sure_start"/);
+  assert.match(read("js/guidedDiagnostics.js"), /I.m not sure yet/);
 });
 
 test("all local page, manifest, and service-worker resources exist", () => {
@@ -55,10 +71,14 @@ test("all local page, manifest, and service-worker resources exist", () => {
   }
 });
 
-test("the service worker caches the settings module and refreshes the app cache", () => {
+test("the service worker caches all first-release modules and refreshes the app cache", () => {
   const worker = read("service-worker.js");
 
-  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v10"/);
+  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v11"/);
+  assert.match(worker, /"\.\/js\/guidedDiagnostics\.js"/);
+  assert.match(worker, /"\.\/js\/equipmentWorkspace\.js"/);
+  assert.match(worker, /"\.\/js\/storage\/records\.js"/);
+  assert.match(worker, /"\.\/js\/storage\/database\.js"/);
   assert.match(worker, /"\.\/js\/settings\.js"/);
   assert.match(worker, /"\.\/js\/pro\/upgradeModal\.js"/);
   assert.match(worker, /"\.\/js\/pro\/knowledgeBase\.js"/);
@@ -69,21 +89,16 @@ test("the service worker caches the settings module and refreshes the app cache"
   assert.match(worker, /"\.\/js\/data\/knowledgeBase\.js"/);
 });
 
-test("advanced diagnostics, service logs, and the knowledge base are Pro-only", () => {
+test("technician tools are mode-gated while equipment records and references are available", () => {
   const html = read("index.html");
 
-  assert.match(
-    html,
-    /id="advancedView"[^>]*data-pro-only[^>]*data-feature-name="Advanced Diagnostics"/
-  );
-  assert.match(
-    html,
-    /id="serviceLogView"[^>]*data-pro-only[^>]*data-feature-name="Service Logs"/
-  );
-  assert.match(
-    html,
-    /id="knowledgeView"[^>]*data-pro-only[^>]*data-feature-name="Knowledge Base"/
-  );
+  assert.match(html, /id="advancedView"[^>]*data-technician-only/);
+  assert.doesNotMatch(html, /id="serviceLogView"[^>]*data-pro-only/);
+  assert.doesNotMatch(html, /id="knowledgeView"[^>]*data-pro-only/);
+  assert.match(html, /id="equipmentView"/);
+  assert.match(html, /id="technicianModeToggle"/);
+  assert.match(read("js/equipmentWorkspace.js"), /MAX_FREE_EQUIPMENT = 1/);
+  assert.match(read("js/equipmentWorkspace.js"), /equipmentHistory/);
 });
 
 test("the unused audio-analysis placeholder is removed", () => {

@@ -27,10 +27,11 @@
     <p class="menu-group-label">WORKSHOP</p>
     <div class="menu-items">
       <button class="nav-item active" type="button" data-view="homeView"><span aria-hidden="true">⌂</span>Home</button>
+      <button class="nav-item" type="button" data-view="equipmentView"><span aria-hidden="true">▣</span>My Equipment</button>
       <button class="nav-item" type="button" data-view="diagnosticsView"><span aria-hidden="true">⌕</span>Guided Diagnosis</button>
-      <button class="nav-item" type="button" data-view="advancedView"><span aria-hidden="true">◎</span>Advanced Diagnosis <small>PRO</small></button>
-      <button class="nav-item" type="button" data-view="serviceLogView"><span aria-hidden="true">▤</span>Service Records <small>PRO</small></button>
-      <button class="nav-item" type="button" data-view="knowledgeView"><span aria-hidden="true">▧</span>Parts &amp; Reference <small>PRO</small></button>
+      <button class="nav-item" type="button" data-view="advancedView"><span aria-hidden="true">◎</span>Technician Checks </button>
+      <button class="nav-item" type="button" data-view="serviceLogView"><span aria-hidden="true">▤</span>Service Records </button>
+      <button class="nav-item" type="button" data-view="knowledgeView"><span aria-hidden="true">▧</span>Parts &amp; Reference </button>
     </div>
     <p class="menu-group-label menu-group-secondary">APP</p>
     <div class="menu-items">
@@ -67,6 +68,10 @@
           <p>Work through clear checks, record what you find, and use the equipment maker’s specifications when they matter.</p>
           <button class="primary-action" type="button" data-view="diagnosticsView">Start a diagnosis <span aria-hidden="true">→</span></button>
         </div>
+        <div class="home-mode-control">
+          <button id="technicianModeToggle" class="quiet-action" type="button" aria-pressed="false">Technician tools</button>
+          <span>Switches to a faster view for shop work.</span>
+        </div>
         <img class="hero-mark" src="assets/icon-192.png" alt="2-Stroke Tech Assistant piston and gear mark" width="150" height="150">
       </section>
       <section class="home-section" aria-labelledby="toolsTitle">
@@ -75,9 +80,10 @@
           <p>Pick up where the repair needs you.</p>
         </div>
         <div class="home-action-grid">
-          <button class="home-action-card" type="button" data-view="advancedView"><span class="action-icon" aria-hidden="true">◎</span><span class="action-copy"><strong>Compare symptoms</strong><small>Rank possible causes from what you observe</small></span><span class="action-arrow" aria-hidden="true">→</span><span class="pro-badge">PRO</span></button>
-          <button class="home-action-card" type="button" data-view="serviceLogView"><span class="action-icon" aria-hidden="true">▤</span><span class="action-copy"><strong>Service records</strong><small>Capture the machine and work completed</small></span><span class="action-arrow" aria-hidden="true">→</span><span class="pro-badge">PRO</span></button>
-          <button class="home-action-card" type="button" data-view="knowledgeView"><span class="action-icon" aria-hidden="true">▧</span><span class="action-copy"><strong>Parts &amp; reference</strong><small>Learn common systems and identify components</small></span><span class="action-arrow" aria-hidden="true">→</span><span class="pro-badge">PRO</span></button>
+          <button class="home-action-card" type="button" data-view="equipmentView"><span class="action-icon" aria-hidden="true">▣</span><span class="action-copy"><strong>My equipment</strong><small>Save a machine and return to its repair history</small></span><span class="action-arrow" aria-hidden="true">→</span></button>
+          <button class="home-action-card" type="button" data-view="advancedView" data-technician-only><span class="action-icon" aria-hidden="true">◎</span><span class="action-copy"><strong>Compare symptoms</strong><small>Rank possible causes from what you observe</small></span><span class="action-arrow" aria-hidden="true">→</span></button>
+          <button class="home-action-card" type="button" data-view="serviceLogView"><span class="action-icon" aria-hidden="true">▤</span><span class="action-copy"><strong>Service records</strong><small>Capture the machine and work completed</small></span><span class="action-arrow" aria-hidden="true">→</span></button>
+          <button class="home-action-card" type="button" data-view="knowledgeView"><span class="action-icon" aria-hidden="true">▧</span><span class="action-copy"><strong>Parts &amp; reference</strong><small>Learn common systems and identify components</small></span><span class="action-arrow" aria-hidden="true">→</span></button>
           <button class="home-action-card" type="button" data-view="settingsView"><span class="action-icon" aria-hidden="true">⚙</span><span class="action-copy"><strong>Field settings</strong><small>Adjust text size, contrast, and glove mode</small></span><span class="action-arrow" aria-hidden="true">→</span></button>
         </div>
         <p class="home-note"><span class="note-dot"></span> Start with the symptom. Confirm repairs with the correct service information for your make and model.</p>
@@ -86,12 +92,32 @@
 
 
 
+    <div id="equipmentView" class="view hidden">
+      <section class="card">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR MACHINES</p><h2>My Equipment</h2></div>
+          <button id="addEquipmentBtn" class="secondary-action" type="button">Add equipment</button>
+        </div>
+        <p class="knowledge-note">Save the model details you know. You can still start a diagnosis before identifying the machine.</p>
+        <p id="equipmentStatus" role="status" aria-live="polite"></p>
+        <div id="equipmentList" class="equipment-list" aria-live="polite"></div>
+      </section>
+    </div>
+
     <div id="diagnosticsView" class="view hidden">
 
       <section class="card">
 
         <h2>Guided Diagnostics</h2>
         <p class="knowledge-note">Answer what you can. If a measurement or specification is unknown, choose that option and verify it for the exact model.</p>
+
+        <div id="diagnosisEquipmentContext" class="selected-equipment-context" hidden>
+          <span id="diagnosisEquipmentName"></span>
+          <button id="clearDiagnosisEquipment" type="button" class="quiet-action">Change machine</button>
+        </div>
+
+        <label for="customerComplaint">What did the operator say?</label>
+        <textarea id="customerComplaint" rows="2" placeholder="For example: “It runs for a few minutes, then dies.”"></textarea>
 
         <label for="symptom">Starting Symptom</label>
 
@@ -123,11 +149,15 @@
             Excessive Smoke
           </option>
 
+          <option value="unsure">I am not sure yet</option>
+
         </select>
 
-        <button id="beginDiagnosis" type="button">
+        <button id="beginGuidedDiagnosis" type="button">
           Begin Diagnosis
         </button>
+
+        <p id="guidedDiagnosisStatus" role="status" aria-live="polite"></p>
 
         <div id="questions"></div>
 
@@ -139,7 +169,7 @@
 
    <!-- ADVANCED DIAGNOSTICS -->
 
-<div id="advancedView" class="view hidden" data-pro-only data-feature-name="Advanced Diagnostics">
+<div id="advancedView" class="view hidden" data-technician-only>
 
   <section class="card">
 
@@ -202,6 +232,7 @@
       Measured compression (PSI)
     </label>
 
+    <label for="compressionInput">Compression reading (PSI)</label>
     <input
       id="compressionInput"
       type="number"
@@ -214,15 +245,17 @@
       Model service-manual minimum (PSI)
     </label>
 
-    <input
-      id="compressionMinimumInput"
-      type="number"
-      min="1"
-      max="300"
-      step="1"
-      placeholder="Look up for this model">
+    <label for="compressionTestCondition">Compression test condition</label>
+    <select id="compressionTestCondition">
+      <option value="unknown">Not recorded</option>
+      <option value="cold">Cold engine</option>
+      <option value="hot">Warm engine</option>
+    </select>
 
-    <p class="knowledge-note">Compression varies by model, gauge, test method, and decompression system. The reading is only compared when you enter the minimum from the correct service information.</p>
+    <label for="compressionMethod">Gauge or test method (optional)</label>
+    <input id="compressionMethod" placeholder="Gauge or manufacturer procedure">
+
+    <p id="compressionSpecStatus" class="knowledge-note">Compression varies by model, gauge, test method, and decompression system. It is used in ranking only when this saved machine has an exact-model reference reviewed against manufacturer information.</p>
 
     <button
       id="runAdvancedDiagnosis"
@@ -240,51 +273,75 @@
 
     <!-- SERVICE LOG -->
 
-    <div id="serviceLogView" class="view hidden" data-pro-only data-feature-name="Service Logs">
-
+    <div id="serviceLogView" class="view hidden">
       <section class="card">
+        <div class="section-heading">
+          <div><p class="eyebrow">REPAIR HISTORY</p><h2>Service Records</h2></div>
+          <div class="backup-actions">
+            <button id="exportAppBackup" class="quiet-action" type="button">Export backup</button>
+            <button id="restoreAppBackup" class="quiet-action" type="button">Restore backup</button>
+            <input id="restoreBackupFile" type="file" accept="application/json,.json" hidden>
+          </div>
+        </div>
+        <p class="knowledge-note">Records stay on this device. A backup lets you keep a copy or move records to another device.</p>
 
-        <h2>Service Log</h2>
+        <form id="serviceRecordForm" class="record-form">
+          <h3>Record work</h3>
+          <label for="serviceEquipment">Equipment</label>
+          <select id="serviceEquipment"><option value="">Not linked to a machine yet</option></select>
+          <label for="serviceOccurredAt">Date</label>
+          <input id="serviceOccurredAt" type="date">
+          <label for="serviceComplaint">Customer complaint</label>
+          <textarea id="serviceComplaint" rows="2" placeholder="Keep the customer’s wording when possible."></textarea>
+          <label for="serviceChecks">Checks performed (one per line)</label>
+          <textarea id="serviceChecks" rows="3" placeholder="What did you inspect or measure?"></textarea>
+          <label for="serviceFinding">Confirmed finding</label>
+          <textarea id="serviceFinding" rows="2" placeholder="Leave blank if the cause is still unknown."></textarea>
+          <label for="serviceWork">Work performed</label>
+          <textarea id="serviceWork" rows="3"></textarea>
+          <label for="serviceParts">Parts replaced (one per line)</label>
+          <textarea id="serviceParts" rows="2"></textarea>
+          <label for="serviceOutcome">After-repair result</label>
+          <textarea id="serviceOutcome" rows="2" placeholder="What happened after the repair was tested?"></textarea>
+          <button type="submit">Save service record</button>
+        </form>
 
-        <label for="machine">
-          Machine
-        </label>
+        <section class="legacy-review-section" aria-labelledby="legacyHeading">
+          <h3 id="legacyHeading">Older logs to review</h3>
+          <p class="knowledge-note">Possible machine matches are suggestions only. Confirm the correct physical machine before linking.</p>
+          <div id="legacyServiceRecords"></div>
+        </section>
 
-        <input
-          id="machine"
-          placeholder="Enter model or equipment ID">
-
-        <label for="notes">
-          Repair Notes
-        </label>
-
-        <textarea
-          id="notes"
-          rows="5"></textarea>
-
-        <button id="saveLog">
-          Save Log
-        </button>
-
-        <button id="exportLogs">
-          Export Logs
-        </button>
-
-        <button id="backupLogs">
-          Backup All Data
-        </button>
-
+        <section class="history-section" aria-labelledby="historyHeading">
+          <div class="section-heading">
+            <div><p class="eyebrow">SAVED ON THIS DEVICE</p><h3 id="historyHeading">Machine history</h3></div>
+          </div>
+          <label for="historySearch">Search across machines</label>
+          <input id="historySearch" type="search" placeholder="Search complaints, findings, work, or parts">
+          <button id="historySearchUpgrade" class="quiet-action" type="button">Unlock searchable history</button>
+          <p class="knowledge-note">A diagnosis with an unknown cause stays labeled as a suggestion until a repair finding is confirmed.</p>
+          <div id="serviceRecordList" class="history-list" aria-live="polite"></div>
+        </section>
       </section>
-
     </div>
 
     <!-- KNOWLEDGE BASE -->
 
-    <div id="knowledgeView" class="view hidden" data-pro-only data-feature-name="Knowledge Base">
+    <div id="knowledgeView" class="view hidden">
 
       <section class="card">
 
         <h2>Knowledge Base</h2>
+
+        <section class="tools-reference" aria-labelledby="commonToolsHeading">
+          <h3 id="commonToolsHeading">Common tools for handheld two-stroke work</h3>
+          <p class="knowledge-note">Examples only. Fastener sizes and required tools vary by exact model; check its service information before disassembly.</p>
+          <ul>
+            <li>T27 Torx driver and Phillips screwdriver</li>
+            <li>Spark tester and compression gauge</li>
+            <li>Approved fuel container and fresh, correctly mixed fuel</li>
+          </ul>
+        </section>
 
         <p>
           Select a component in this illustrative fuel-system view to see
@@ -368,6 +425,61 @@
           vary by make, model, and serial number; confirm them in the manufacturer's catalog.
         </p>
 
+        <section class="reference-library-section" aria-labelledby="referenceLibraryTitle">
+          <p class="eyebrow">MODEL-SPECIFIC INFORMATION</p>
+          <h3 id="referenceLibraryTitle">Verified references</h3>
+          <label for="referenceEquipment">Choose a saved machine</label>
+          <select id="referenceEquipment"><option value="">Choose equipment</option></select>
+          <div id="technicalReferenceList" class="reference-list" aria-live="polite"></div>
+
+          <details class="technician-reference-editor" data-technician-only>
+            <summary>Add a technical reference</summary>
+            <p class="knowledge-note">Draft notes are kept separate. A reference appears as a verified instruction only after the exact model, manufacturer source, source location, and shop reviewer are recorded.</p>
+            <form id="technicalReferenceForm" class="record-form">
+              <label for="referenceType">Reference type</label>
+              <select id="referenceType" required>
+                <option value="">Choose type</option>
+                <option value="specification">Specification</option>
+                <option value="procedure">Procedure</option>
+                <option value="tool">Required tool</option>
+                <option value="parts">Parts information</option>
+                <option value="service-bulletin">Service bulletin</option>
+              </select>
+              <label for="referenceSpecificationKey">Specification key, if applicable</label>
+              <select id="referenceSpecificationKey">
+                <option value="">Not a scored specification</option>
+                <option value="compression-minimum">Minimum compression</option>
+              </select>
+              <label for="referenceNumericValue">Numeric value (optional)</label>
+              <input id="referenceNumericValue" type="number" step="any">
+              <label for="referenceUnit">Unit (optional)</label>
+              <input id="referenceUnit" placeholder="PSI">
+              <label for="referenceTitle">Title</label>
+              <input id="referenceTitle" required>
+              <label for="referenceMake">Make</label>
+              <input id="referenceMake" required>
+              <label for="referenceModel">Exact model</label>
+              <input id="referenceModel" required>
+              <label for="referenceEngineModel">Engine model, if applicable</label>
+              <input id="referenceEngineModel">
+              <label for="referenceCarburetorModel">Carburetor model, if applicable</label>
+              <input id="referenceCarburetorModel">
+              <label for="referenceContent">Reference details</label>
+              <textarea id="referenceContent" rows="4" required></textarea>
+              <label for="referenceSourceTitle">Manufacturer source title</label>
+              <input id="referenceSourceTitle" placeholder="Manual, catalog, or bulletin title">
+              <label for="referenceSourceLocation">Page, section, or reference number</label>
+              <input id="referenceSourceLocation">
+              <label for="referenceSourceUrl">Source link (optional)</label>
+              <input id="referenceSourceUrl" type="url">
+              <label for="referenceReviewedBy">Shop reviewer</label>
+              <input id="referenceReviewedBy" placeholder="Experienced technician who checked this entry">
+              <label class="checkbox-label"><input id="referenceVerified" type="checkbox"> Mark verified after source and shop review</label>
+              <button type="submit">Save reference</button>
+            </form>
+          </details>
+        </section>
+
       </section>
 
     </div>
@@ -419,15 +531,11 @@
 
         <ul>
 
-          <li>Advanced Diagnostics</li>
+          <li>Multiple saved equipment profiles</li>
 
-          <li>Equipment Database</li>
+          <li>Searchable repair history across machines</li>
 
-          <li>Knowledge Base with clickable exploded views and part-number guidance</li>
-
-          <li>Service Logs and Backup</li>
-
-          <li>Failure Photo Database</li>
+          
 
         </ul>
 
@@ -547,6 +655,44 @@
     </div>
 
   </main>
+
+<div id="equipmentModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="equipmentModalTitle">
+  <div class="modal-content equipment-modal-content">
+    <button id="closeEquipmentModal" class="close-guide-button" type="button">Close</button>
+    <h2 id="equipmentModalTitle">Add equipment</h2>
+    <p class="knowledge-note">Add what you know now. Make and model can be added later; avoid customer names or contact details.</p>
+    <form id="equipmentForm" class="record-form">
+      <input id="equipmentId" type="hidden">
+      <label for="equipmentNickname">Equipment name</label>
+      <input id="equipmentNickname" required maxlength="80" placeholder="For example: Red backpack blower">
+      <label for="equipmentType">Equipment type</label>
+      <select id="equipmentType" required>
+        <option value="">Choose equipment type</option>
+        <option>Backpack blower</option>
+        <option>Handheld blower</option>
+        <option>String trimmer</option>
+        <option>Chainsaw</option>
+        <option>Hedge trimmer</option>
+        <option>Brushcutter</option>
+        <option>Edger</option>
+        <option>Other handheld two-stroke</option>
+      </select>
+      <label for="equipmentMake">Make</label>
+      <input id="equipmentMake" placeholder="For example: RedMax">
+      <label for="equipmentModel">Model</label>
+      <input id="equipmentModel" placeholder="From the equipment label or manual">
+      <label for="equipmentYear">Year (optional)</label>
+      <input id="equipmentYear" inputmode="numeric" maxlength="4">
+      <label for="equipmentEngineModel">Engine model (optional)</label>
+      <input id="equipmentEngineModel">
+      <label for="equipmentCarburetorModel">Carburetor model (optional)</label>
+      <input id="equipmentCarburetorModel">
+      <label for="equipmentSerialNumber">Serial number (optional)</label>
+      <input id="equipmentSerialNumber">
+      <button type="submit">Save equipment</button>
+    </form>
+  </div>
+</div>
 
 <div id="proModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
 

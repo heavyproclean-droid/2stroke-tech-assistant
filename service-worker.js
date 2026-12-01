@@ -1,4 +1,4 @@
-const CACHE_NAME = "2stroke-tech-v10";
+const CACHE_NAME = "2stroke-tech-v11";
 
 const FILES_TO_CACHE = [
   "./",
@@ -8,6 +8,10 @@ const FILES_TO_CACHE = [
   "./css/style.css",
 
   "./js/app.js",
+  "./js/guidedDiagnostics.js",
+  "./js/equipmentWorkspace.js",
+  "./js/storage/records.js",
+  "./js/storage/database.js",
   "./js/settings.js",
   "./js/pro/upgradeModal.js",
   "./js/pro/proManager.js",

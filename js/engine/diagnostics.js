@@ -4,6 +4,27 @@
 
 const diagnosticTree = {
 
+  not_sure_start: {
+    question: "Which description is closest, even if you are unsure?",
+    why: "A rough symptom is enough to choose a safe first check. You can save what you know without guessing.",
+    options: [
+      { text: "It will not start", next: "no_start_spark" },
+      { text: "It starts, then stops", next: "starts_dies_idle" },
+      { text: "It gets hot or loses power", next: "overheat_cooling" },
+      { text: "I still cannot tell", next: "not_sure_stop" }
+    ]
+  },
+
+  not_sure_stop: {
+    diagnosis: "Save the symptoms before choosing a test",
+    repairs: [
+      "Write down what the machine does and when it happens.",
+      "Find the model label if it is safe and practical; model-specific specifications require an exact match.",
+      "If the machine is unusually hot, leaking fuel, or making new mechanical noise, stop and let a qualified technician inspect it."
+    ],
+    safety: ["Do not run a machine that is leaking fuel, overheating, or making abnormal mechanical noise."]
+  },
+
   start: {
     question: "What symptom best matches the machine?",
     options: [

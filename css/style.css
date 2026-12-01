@@ -654,6 +654,45 @@ body { background: var(--page-bg); color: var(--text-color); }
 .note-dot { width: 8px; height: 8px; flex: 0 0 8px; margin-top: 6px; border-radius: 50%; background: var(--brand-orange); }
 .diagnostic-caveat { margin: 10px 0; padding: 10px 12px; border-left: 3px solid var(--brand-orange); border-radius: 0 8px 8px 0; background: var(--surface-color); color: var(--muted-color); font-size: .9rem; }
 body.menu-open { overflow: hidden; }
+
+/* Equipment records and guided repair steps */
+.equipment-list, .history-list { display: grid; gap: 14px; margin-top: 16px; }
+.equipment-card, .history-card, .legacy-record-card, .reference-card {
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #d7dce2);
+  border-radius: 14px;
+  padding: 18px;
+}
+.equipment-card h3, .history-card h3 { margin: 0 0 6px; }
+.equipment-model, .equipment-details, .record-date, .history-type, .reference-source { color: var(--muted, #69717c); }
+.equipment-actions, .backup-actions, .guided-question-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.record-form { display: grid; gap: 10px; margin: 22px 0; }
+.record-form label, #diagnosticsView label, #advancedView label, #equipmentForm label, #technicalReferenceForm label { font-weight: 650; }
+.record-form input, .record-form select, .record-form textarea,
+#diagnosticsView input, #diagnosticsView select, #diagnosticsView textarea,
+#advancedView input, #advancedView select, #equipmentForm input, #equipmentForm select,
+#technicalReferenceForm input, #technicalReferenceForm select, #technicalReferenceForm textarea {
+  width: 100%; min-height: 44px; border: 1px solid var(--border, #b9c1ca); border-radius: 9px;
+  padding: 10px 12px; font: inherit; color: inherit; background: var(--surface, #fff);
+}
+.record-form textarea, #diagnosticsView textarea, #technicalReferenceForm textarea { min-height: 86px; resize: vertical; }
+.diagnostic-answer { display: block; width: 100%; text-align: left; margin: 10px 0; padding: 15px 16px; border-radius: 10px; }
+.guided-question-title { margin-bottom: 6px; }
+.diagnostic-caveat, .knowledge-note { line-height: 1.55; }
+.selected-equipment-context { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 12px 0; padding: 12px; border-left: 4px solid var(--accent, #f58220); background: color-mix(in srgb, var(--accent, #f58220) 10%, transparent); border-radius: 8px; }
+.unknown-answer-panel { padding: 14px; border-radius: 10px; }
+.reference-card { margin: 12px 0; }
+.draft-reference { border-style: dashed; }
+.equipment-modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 18px; background: #0009; }
+.equipment-modal.hidden { display: none; }
+.equipment-modal-content { width: min(640px, 100%); max-height: 90vh; overflow: auto; padding: 24px; border-radius: 16px; background: var(--surface, #fff); }
+.equipment-modal-content form { display: grid; gap: 10px; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent, #f58220); outline-offset: 2px; }
+body.technician-mode .home-mode-control { border-color: var(--accent, #f58220); }
+@media (max-width: 620px) {
+  .selected-equipment-context { align-items: flex-start; flex-direction: column; }
+  .backup-actions { width: 100%; }
+}
 .card { border: 1px solid var(--border-color); border-radius: 16px; box-shadow: 0 5px 16px rgba(25,34,40,.06); }
 .card h2 { color: #b94f00; }
 button { border-radius: 10px; background: var(--brand-orange); color: #21180e; font-weight: 700; }

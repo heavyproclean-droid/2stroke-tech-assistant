@@ -16,6 +16,9 @@ import {
   openCarburetorGuide,
   shouldOfferCarburetorGuide
 } from "./pro/carburetorGuide.js";
+import { initializeEquipmentWorkspace } from "./equipmentWorkspace.js";
+import { createDiagnosticSession } from "./storage/records.js";
+import { initializeGuidedDiagnostics } from "./guidedDiagnostics.js";
 
 /* =====================================
    2-STROKE TECH ASSISTANT
@@ -51,10 +54,36 @@ document.addEventListener("keydown", event => {
 ===================================== */
 
 const views = document.querySelectorAll(".view");
+let technicianMode = false;
+let selectedEquipmentId = null;
+let equipmentWorkspace = null;
+let currentGuidedRun = null;
+
+function setTechnicianMode(enabled) {
+  technicianMode = Boolean(enabled);
+  document.body.classList.toggle("technician-mode", technicianMode);
+  localStorage.setItem("twoStrokeUserMode", technicianMode ? "technician" : "homeowner");
+
+  const toggle = document.getElementById("technicianModeToggle");
+  if (toggle) {
+    toggle.setAttribute("aria-pressed", String(technicianMode));
+    toggle.textContent = technicianMode ? "Homeowner view" : "Technician tools";
+  }
+
+  document.querySelectorAll("[data-technician-only], [data-view='advancedView']")
+    .forEach(element => {
+      element.hidden = !technicianMode;
+    });
+  const advancedNav = document.querySelector(".nav-item[data-view='advancedView']");
+  if (advancedNav) advancedNav.hidden = !technicianMode;
+}
 
 function showView(viewId) {
 
   const selectedView = document.getElementById(viewId);
+  if (selectedView?.hasAttribute("data-technician-only") && !technicianMode) {
+    return;
+  }
   if (
     selectedView &&
     selectedView.hasAttribute("data-pro-only") &&
@@ -443,123 +472,6 @@ if (restoreButton) {
    GUIDED DIAGNOSTICS
 ===================================== */
 
-const beginDiagnosisBtn =
-  document.getElementById("beginDiagnosis");
-
-const symptomSelect =
-  document.getElementById("symptom");
-
-const questionsContainer =
-  document.getElementById("questions");
-
-const diagnosticResult =
-  document.getElementById("diagnosticResult");
-
-window.renderNode = function(nodeId) {
-
-  const node =
-    window.diagnosticTree[nodeId];
-
-  if (!node) return;
-
-  questionsContainer.innerHTML = "";
-  diagnosticResult.innerHTML = "";
-
-  // A guided result is a starting point for inspection, not a confirmed failure.
-  if (node.diagnosis) {
-    const heading = document.createElement("h3");
-    heading.textContent = node.diagnosis;
-    diagnosticResult.appendChild(heading);
-
-    const explanation = document.createElement("p");
-    explanation.className = "diagnostic-caveat";
-    explanation.textContent = "Possible cause based on these answers. Confirm with the equipment manufacturer’s service procedure before replacing parts or making adjustments.";
-    diagnosticResult.appendChild(explanation);
-
-    const checksHeading = document.createElement("h4");
-    checksHeading.textContent = "Checks to make next";
-    diagnosticResult.appendChild(checksHeading);
-
-    const repairList = document.createElement("ul");
-    (node.repairs || []).forEach(repair => {
-      const item = document.createElement("li");
-      item.textContent = repair;
-      repairList.appendChild(item);
-    });
-    diagnosticResult.appendChild(repairList);
-    return;
-  }
-
-  // Question node
-
-  const question =
-    document.createElement("h3");
-
-  question.textContent =
-    node.question;
-
-  questionsContainer.appendChild(
-    question
-  );
-
- node.options.forEach(option => {
-
-  questionsContainer.innerHTML += `
-    <button
-      type="button"
-      onclick="renderNode('${option.next}')"
-      style="
-        display:block;
-        width:100%;
-        margin:10px 0;
-        padding:15px;
-      ">
-      ${option.text}
-    </button>
-  `;
-
-});
-
-}
-
-if (beginDiagnosisBtn) {
-
-  beginDiagnosisBtn.addEventListener(
-    "click",
-    () => {
-
-      const symptom =
-        symptomSelect.value;
-
-      if (!symptom) {
-
-        alert(
-          "Please select a symptom."
-        );
-
-        return;
-      }
-
-      const symptomMap = {
-        nostart: "no_start_spark",
-        dies: "starts_dies_idle",
-        nospark: "ignition_failure",
-        overheat: "overheat_cooling",
-        bogging: "bog_wot_filter",
-        smoke: "smoke_mix"
-      };
-
-      const startNode =
-        symptomMap[symptom];
-
-      renderNode(startNode);
-
-    }
-  );
-
-
-}
-
 /* =====================================
    ADVANCED DIAGNOSTICS
 ===================================== */
@@ -627,8 +539,7 @@ document
 function buildDiagnosticState() {
   const compressionValue =
     document.getElementById("compressionInput")?.value.trim() || "";
-  const compressionMinimumValue =
-    document.getElementById("compressionMinimumInput")?.value.trim() || "";
+  const compressionMinimum = equipmentWorkspace?.getVerifiedCompressionMinimum(selectedEquipmentId) ?? null;
 
   return {
 
@@ -639,10 +550,7 @@ function buildDiagnosticState() {
         ? null
         : Number(compressionValue),
 
-    compressionMinimum:
-      compressionMinimumValue === ""
-        ? null
-        : Number(compressionMinimumValue)
+    compressionMinimum
 
   };
 
@@ -697,6 +605,25 @@ if (
       const rankedResults =
         scoreEngine(state);
 
+      void equipmentWorkspace?.saveDiagnosticSession(createDiagnosticSession({
+        equipmentId: selectedEquipmentId,
+        customerComplaint: document.getElementById("customerComplaint")?.value || "",
+        startingSymptom: "technician-review",
+        answers: Object.entries(diagnosticState)
+          .filter(([, answer]) => answer !== null)
+          .map(([question, answer]) => ({ question, answer: answer ? "Observed" : "Not observed" })),
+        measurements: state.compression === null ? [] : [{
+          name: "compression",
+          value: state.compression,
+          unit: "PSI",
+          condition: document.getElementById("compressionTestCondition")?.value || "unknown",
+          method: document.getElementById("compressionMethod")?.value || ""
+        }],
+        suggestedCause: rankedResults[0]?.name || "",
+        suggestedChecks: rankedResults[0]?.inspections || [],
+        outcome: "needs-verification"
+      })).catch(error => console.error("Could not save technician diagnostic:", error));
+
       advancedResults.replaceChildren();
 
       const heading = document.createElement("h3");
@@ -711,7 +638,7 @@ if (
       if (state.compression !== null && state.compressionMinimum === null) {
         const compressionNote = document.createElement("p");
         compressionNote.className = "diagnostic-caveat";
-        compressionNote.textContent = "Compression was not scored because the model-specific minimum was not entered.";
+        compressionNote.textContent = "Compression was saved but not scored because this machine has no verified exact-model minimum.";
         advancedResults.appendChild(compressionNote);
       }
 
@@ -795,6 +722,34 @@ if (
 ===================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
+  setTechnicianMode(localStorage.getItem("twoStrokeUserMode") === "technician");
+  document.getElementById("technicianModeToggle")?.addEventListener("click", () => setTechnicianMode(!technicianMode));
+  equipmentWorkspace = initializeEquipmentWorkspace({
+    hasFeature,
+    onRequirePro: feature => showUpgradeModal(feature),
+    onDiagnose: id => {
+      selectedEquipmentId = id;
+      equipmentWorkspace?.setSelectedEquipmentId(id);
+      const profile = equipmentWorkspace?.getEquipment().find(item => item.id === id);
+      const context = document.getElementById("diagnosisEquipmentContext");
+      if (context) context.hidden = !profile;
+      const name = document.getElementById("diagnosisEquipmentName");
+      if (name && profile) name.textContent = `Diagnosing: ${profile.nickname} (${[profile.make, profile.model].filter(Boolean).join(" ") || "model not recorded"})`;
+      showView("diagnosticsView");
+    }
+  });
+  void equipmentWorkspace.refresh();
+  document.getElementById("clearDiagnosisEquipment")?.addEventListener("click", () => {
+    selectedEquipmentId = null;
+    equipmentWorkspace?.setSelectedEquipmentId(null);
+    const context = document.getElementById("diagnosisEquipmentContext");
+    if (context) context.hidden = true;
+  });
+  initializeGuidedDiagnostics({
+    getEquipmentId: () => selectedEquipmentId,
+    getVerifiedReferences: id => equipmentWorkspace?.getVerifiedReferencesForEquipment(id) || [],
+    saveSession: session => equipmentWorkspace?.saveDiagnosticSession(session)
+  });
   initializeSettingsUI();
   applySettings();
   initializeKnowledgeBase();

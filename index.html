@@ -228,10 +228,6 @@
 
     </div>
 
-    <label for="compressionInput">
-      Measured compression (PSI)
-    </label>
-
     <label for="compressionInput">Compression reading (PSI)</label>
     <input
       id="compressionInput"
@@ -240,10 +236,6 @@
       max="300"
       step="1"
       placeholder="Enter gauge reading">
-
-    <label for="compressionMinimumInput">
-      Model service-manual minimum (PSI)
-    </label>
 
     <label for="compressionTestCondition">Compression test condition</label>
     <select id="compressionTestCondition">
@@ -256,6 +248,39 @@
     <input id="compressionMethod" placeholder="Gauge or manufacturer procedure">
 
     <p id="compressionSpecStatus" class="knowledge-note">Compression varies by model, gauge, test method, and decompression system. It is used in ranking only when this saved machine has an exact-model reference reviewed against manufacturer information.</p>
+
+    <details class="prior-work-panel">
+      <summary>Recent work or parts the customer reports</summary>
+      <p class="knowledge-note">Use this as a clue to recheck related work. A reported repair does not prove the cause and will not change the evidence score.</p>
+      <label for="priorWorkSystem">Area of prior work</label>
+      <select id="priorWorkSystem">
+        <option value="">Not recorded</option>
+        <option value="recoil-starter">Recoil starter / rope</option>
+        <option value="fuel-carburetor">Fuel system / carburetor</option>
+        <option value="ignition">Ignition / spark</option>
+        <option value="engine-internals">Cylinder / piston / engine internals</option>
+        <option value="exhaust">Muffler / exhaust</option>
+        <option value="clutch-driveline">Clutch / shaft / drive</option>
+        <option value="other">Other or unsure</option>
+      </select>
+      <label for="priorWorkDescription">What work or part was reported?</label>
+      <textarea id="priorWorkDescription" rows="2" placeholder="For example: Customer says they replaced the recoil assembly last week."></textarea>
+      <label for="priorWorkSource">How do we know?</label>
+      <select id="priorWorkSource">
+        <option value="customer-report">Customer report</option>
+        <option value="shop-record">Prior shop record</option>
+        <option value="observed">Observed or verified during inspection</option>
+      </select>
+      <label for="priorWorkOutcome">Result after that work</label>
+      <select id="priorWorkOutcome">
+        <option value="unknown">Unknown / not tested</option>
+        <option value="improved">Improved</option>
+        <option value="unchanged">Problem stayed the same</option>
+        <option value="worsened">Problem got worse</option>
+      </select>
+      <label for="priorWorkDate">When was it done? (optional)</label>
+      <input id="priorWorkDate" type="text" placeholder="For example: last week">
+    </details>
 
     <button
       id="runAdvancedDiagnosis"
@@ -287,8 +312,18 @@
 
         <form id="serviceRecordForm" class="record-form">
           <h3>Record work</h3>
+          <input id="serviceRecordId" type="hidden">
           <label for="serviceEquipment">Equipment</label>
           <select id="serviceEquipment"><option value="">Not linked to a machine yet</option></select>
+          <label for="serviceStatus">Job status</label>
+          <select id="serviceStatus">
+            <option value="in-progress">In progress</option>
+            <option value="waiting-for-parts">Waiting for parts</option>
+            <option value="ready-to-test">Ready to reassemble or test</option>
+            <option value="completed">Completed and tested</option>
+          </select>
+          <label for="serviceNextStep">Next step when you return</label>
+          <textarea id="serviceNextStep" rows="2" placeholder="For example: Install the carburetor kit, reassemble, then test hot restart."></textarea>
           <label for="serviceOccurredAt">Date</label>
           <input id="serviceOccurredAt" type="date">
           <label for="serviceComplaint">Customer complaint</label>
@@ -303,7 +338,8 @@
           <textarea id="serviceParts" rows="2"></textarea>
           <label for="serviceOutcome">After-repair result</label>
           <textarea id="serviceOutcome" rows="2" placeholder="What happened after the repair was tested?"></textarea>
-          <button type="submit">Save service record</button>
+          <button id="saveServiceRecordBtn" type="submit">Save repair progress</button>
+          <button id="cancelServiceEditBtn" class="quiet-action" type="button" hidden>Cancel resume</button>
         </form>
 
         <section class="legacy-review-section" aria-labelledby="legacyHeading">

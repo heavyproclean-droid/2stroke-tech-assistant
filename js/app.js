@@ -556,6 +556,25 @@ function buildDiagnosticState() {
 
 }
 
+function getPriorWorkEntry() {
+  const system = document.getElementById("priorWorkSystem")?.value || "";
+  const description = document.getElementById("priorWorkDescription")?.value.trim() || "";
+  const source = document.getElementById("priorWorkSource")?.value || "customer-report";
+  const outcome = document.getElementById("priorWorkOutcome")?.value || "unknown";
+  const date = document.getElementById("priorWorkDate")?.value.trim() || "";
+  if (!system && !description) return null;
+  return { system, description, source, outcome, date };
+}
+
+const priorWorkChecks = {
+  "recoil-starter": "With the engine off, check that the starter assembly fits correctly, its fasteners are secure, and the rope and engagement parts move as the exact-model procedure describes.",
+  "fuel-carburetor": "With the engine off, recheck the repaired fuel-system area for correct connections, routing, and leaks before starting.",
+  ignition: "With the engine off, recheck the ignition connectors and wiring disturbed during the repair against the exact-model diagram.",
+  "engine-internals": "Before running, verify the reassembled parts, clearances, and fasteners against the exact-model service procedure.",
+  exhaust: "When cool, recheck exhaust fasteners, gasket seating, and guards before running.",
+  "clutch-driveline": "With the engine off, inspect the repaired drive area and guards; do not run it if looseness or abnormal noise remains."
+};
+
 const runAdvancedBtn =
   document.getElementById(
     "runAdvancedDiagnosis"
@@ -604,6 +623,7 @@ if (
 
       const rankedResults =
         scoreEngine(state);
+      const priorWorkEntry = getPriorWorkEntry();
 
       void equipmentWorkspace?.saveDiagnosticSession(createDiagnosticSession({
         equipmentId: selectedEquipmentId,
@@ -619,12 +639,46 @@ if (
           condition: document.getElementById("compressionTestCondition")?.value || "unknown",
           method: document.getElementById("compressionMethod")?.value || ""
         }],
+        priorWork: priorWorkEntry ? [priorWorkEntry] : [],
         suggestedCause: rankedResults[0]?.name || "",
         suggestedChecks: rankedResults[0]?.inspections || [],
         outcome: "needs-verification"
       })).catch(error => console.error("Could not save technician diagnostic:", error));
 
       advancedResults.replaceChildren();
+
+      if (priorWorkEntry) {
+        const contextCard = document.createElement("aside");
+        contextCard.className = "prior-work-context diagnostic-caveat";
+        const contextTitle = document.createElement("h3");
+        contextTitle.textContent = "Recent work to keep in mind";
+        contextCard.appendChild(contextTitle);
+        const contextDescription = document.createElement("p");
+        const sourceLabel = {
+          "customer-report": "Customer reported",
+          "shop-record": "Prior shop record",
+          observed: "Observed or verified"
+        }[priorWorkEntry.source] || "Reported";
+        contextDescription.textContent = `${sourceLabel}: ${priorWorkEntry.description || priorWorkEntry.system}${priorWorkEntry.date ? ` (${priorWorkEntry.date})` : ""}`;
+        contextCard.appendChild(contextDescription);
+        if (priorWorkEntry.outcome !== "unknown") {
+          const outcomeLabel = {
+            improved: "reported improvement",
+            unchanged: "problem reportedly unchanged",
+            worsened: "problem reportedly worsened"
+          }[priorWorkEntry.outcome];
+          const outcome = document.createElement("p");
+          outcome.textContent = `Reported result: ${outcomeLabel}.`;
+          contextCard.appendChild(outcome);
+        }
+        const relatedCheck = document.createElement("p");
+        relatedCheck.textContent = priorWorkChecks[priorWorkEntry.system] || "Use the repair history to decide what to inspect next; confirm any procedure with information for the exact model.";
+        contextCard.appendChild(relatedCheck);
+        const caution = document.createElement("p");
+        caution.textContent = "This history is context only. It does not confirm the cause or change the ranked evidence score.";
+        contextCard.appendChild(caution);
+        advancedResults.appendChild(contextCard);
+      }
 
       const heading = document.createElement("h3");
       heading.textContent = "Possible causes, ranked by matching evidence";

@@ -212,8 +212,12 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
     const profileById = new Map(equipmentProfiles.map(profile => [profile.id, profile]));
     const items = [
       ...serviceRecords.map(record => ({ type: "Service record", date: record.occurredAt, equipmentId: record.equipmentId, text: [record.customerComplaint, record.confirmedFinding, record.workPerformed, record.partsReplaced.join(" "), record.outcome, record.notes, record.legacyMachineLabel].join(" "), record })),
-      ...diagnosticSessions.map(session => ({ type: "Diagnosis", date: session.completedAt, equipmentId: session.equipmentId, text: [session.customerComplaint, session.startingSymptom, session.suggestedCause, session.confirmedFinding, session.outcome].join(" "), session }))
-    ].sort((left, right) => String(right.date || "").localeCompare(String(left.date || "")))
+      ...diagnosticSessions.map(session => ({ type: "Diagnosis", date: session.completedAt, equipmentId: session.equipmentId, text: [session.customerComplaint, session.startingSymptom, session.suggestedCause, session.confirmedFinding, session.outcome, ...(session.priorWork || []).map(work => work.description)].join(" "), session }))
+    ].sort((left, right) => {
+      const leftOpen = left.type === "Service record" && left.record.status !== "completed";
+      const rightOpen = right.type === "Service record" && right.record.status !== "completed";
+      return Number(rightOpen) - Number(leftOpen) || String(right.date || "").localeCompare(String(left.date || ""));
+    })
       .filter(item => !query || `${item.text} ${profileById.get(item.equipmentId)?.nickname || ""} ${profileById.get(item.equipmentId)?.model || ""}`.toLocaleLowerCase().includes(query));
 
     if (!items.length) {
@@ -235,6 +239,12 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
         (item.session.measurements || []).forEach(measurement => {
           const condition = measurement.condition && measurement.condition !== "unknown" ? ` (${measurement.condition})` : "";
           addText(entry, "p", "record-detail", `${measurement.name}: ${measurement.value} ${measurement.unit}${condition}${measurement.method ? `; method: ${measurement.method}` : ""}`);
+        });
+        (item.session.priorWork || []).forEach(work => {
+          const sourceLabel = work.source === "observed"
+            ? "Observed prior work"
+            : work.source === "shop-record" ? "Prior shop record" : "Customer-reported prior work";
+          addText(entry, "p", "record-detail", `${sourceLabel}: ${work.description || work.system}${work.date ? ` (${work.date})` : ""}`);
         });
         const answers = item.session.answers.map(answer => `${answer.question}: ${answer.answer}`).join(" · ");
         if (answers) addText(entry, "p", "record-detail", answers);
@@ -261,12 +271,39 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
           entry.appendChild(linkRow);
         }
       } else {
+        const statusLabels = {
+          "in-progress": "In progress",
+          "waiting-for-parts": "Waiting for parts",
+          "ready-to-test": "Ready to reassemble or test",
+          completed: "Completed and tested"
+        };
+        addText(entry, "p", `job-status job-status-${item.record.status || "completed"}`, `Job status: ${statusLabels[item.record.status] || "Completed"}`);
         if (item.record.customerComplaint) addText(entry, "p", "", `Complaint: ${item.record.customerComplaint}`);
         if (item.record.confirmedFinding) addText(entry, "p", "", `Finding: ${item.record.confirmedFinding}`);
         if (item.record.workPerformed) addText(entry, "p", "", `Work: ${item.record.workPerformed}`);
         if (item.record.partsReplaced.length) addText(entry, "p", "", `Parts: ${item.record.partsReplaced.join(", ")}`);
         if (item.record.outcome) addText(entry, "p", "", `Outcome: ${item.record.outcome}`);
+        if (item.record.nextStep) addText(entry, "p", "record-detail", `Next step: ${item.record.nextStep}`);
         if (item.record.notes) addText(entry, "p", "record-detail", item.record.notes);
+        if (item.record.status && item.record.status !== "completed") {
+          entry.appendChild(makeButton("Resume this job", "secondary-action", () => {
+            byId("serviceRecordId").value = item.record.id;
+            byId("serviceEquipment").value = item.record.equipmentId || "";
+            byId("serviceStatus").value = item.record.status;
+            byId("serviceNextStep").value = item.record.nextStep || "";
+            byId("serviceOccurredAt").value = String(item.record.occurredAt || "").slice(0, 10);
+            byId("serviceComplaint").value = item.record.customerComplaint || "";
+            byId("serviceChecks").value = (item.record.checksPerformed || []).join("\n");
+            byId("serviceFinding").value = item.record.confirmedFinding || "";
+            byId("serviceWork").value = item.record.workPerformed || "";
+            byId("serviceParts").value = (item.record.partsReplaced || []).join("\n");
+            byId("serviceOutcome").value = item.record.outcome || "";
+            byId("saveServiceRecordBtn").textContent = "Update repair progress";
+            byId("cancelServiceEditBtn").hidden = false;
+            byId("serviceRecordForm").scrollIntoView({ behavior: "smooth", block: "start" });
+            byId("serviceNextStep").focus();
+          }));
+        }
       }
       serviceList.appendChild(entry);
     });
@@ -408,9 +445,15 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
     event.preventDefault();
     try {
       const serviceDate = byId("serviceOccurredAt").value;
+      const existingId = byId("serviceRecordId").value;
+      const existing = serviceRecords.find(record => record.id === existingId);
       const record = createServiceRecord({
+        id: existingId || undefined,
+        createdAt: existing?.createdAt,
         equipmentId: byId("serviceEquipment").value || null,
         occurredAt: serviceDate ? new Date(`${serviceDate}T12:00:00`).toISOString() : new Date().toISOString(),
+        status: byId("serviceStatus").value,
+        nextStep: byId("serviceNextStep").value,
         customerComplaint: byId("serviceComplaint").value,
         checksPerformed: splitLines(byId("serviceChecks").value),
         confirmedFinding: byId("serviceFinding").value,
@@ -421,11 +464,26 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
       await saveRecord("serviceRecords", record);
       serviceForm.reset();
       byId("serviceOccurredAt").value = new Date().toISOString().slice(0, 10);
+      byId("serviceRecordId").value = "";
+      byId("serviceStatus").value = "in-progress";
+      byId("saveServiceRecordBtn").textContent = "Save repair progress";
+      byId("cancelServiceEditBtn").hidden = true;
       await refresh();
-      setStatus("Service record saved on this device.");
+      setStatus(record.status === "completed"
+        ? "Completed service record saved on this device."
+        : "Repair progress saved. You can move on and resume this job later.");
     } catch (error) {
       setStatus(error.message || "Could not save this service record.", true);
     }
+  });
+
+  byId("cancelServiceEditBtn")?.addEventListener("click", () => {
+    serviceForm?.reset();
+    byId("serviceRecordId").value = "";
+    byId("serviceOccurredAt").value = new Date().toISOString().slice(0, 10);
+    byId("serviceStatus").value = "in-progress";
+    byId("saveServiceRecordBtn").textContent = "Save repair progress";
+    byId("cancelServiceEditBtn").hidden = true;
   });
 
   historySearch?.addEventListener("input", renderHistory);

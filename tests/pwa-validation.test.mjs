@@ -81,7 +81,7 @@ test("all local page, manifest, and service-worker resources exist", () => {
 test("the service worker caches all first-release modules and refreshes the app cache", () => {
   const worker = read("service-worker.js");
 
-  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v13"/);
+  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v15"/);
   assert.match(worker, /"\.\/js\/guidedDiagnostics\.js"/);
   assert.match(worker, /"\.\/js\/equipmentWorkspace\.js"/);
   assert.match(worker, /"\.\/js\/storage\/records\.js"/);
@@ -106,6 +106,27 @@ test("technician tools are mode-gated while equipment records and references are
   assert.match(html, /id="technicianModeToggle"/);
   assert.match(read("js/equipmentWorkspace.js"), /MAX_FREE_EQUIPMENT = 1/);
   assert.match(read("js/equipmentWorkspace.js"), /equipmentHistory/);
+});
+
+test("repair jobs can be saved as waiting and resumed before completion", () => {
+  const html = read("index.html");
+  const workspace = read("js/equipmentWorkspace.js");
+  assert.match(html, /id="serviceStatus"/);
+  assert.match(html, /value="waiting-for-parts"/);
+  assert.match(html, /id="serviceNextStep"/);
+  assert.match(workspace, /Resume this job/);
+  assert.match(workspace, /Update repair progress/);
+  assert.match(workspace, /status === "completed"/);
+});
+
+test("prior repair history is surfaced as context without changing evidence ranking", () => {
+  const app = read("js/app.js");
+  assert.match(app, /Recent work to keep in mind/);
+  assert.match(app, /does not confirm the cause or change the ranked evidence score/);
+  assert.deepEqual(
+    scoreEngine({ noStart: true }),
+    scoreEngine({ noStart: true, priorWork: [{ system: "recoil-starter", description: "Replaced recoil" }] })
+  );
 });
 
 test("the unused audio-analysis placeholder is removed", () => {

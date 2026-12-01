@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   convertLegacyServiceLogs,
+  createDiagnosticSession,
   createEquipmentProfile,
+  createServiceRecord,
   createTechnicalReference,
   findLegacyEquipmentMatches,
   isReferenceVerifiedForEquipment,
@@ -26,6 +28,28 @@ test("legacy logs are preserved with stable ids and remain unassigned pending re
   assert.equal(first[0].notes, "Customer says dies hot");
   assert.equal(first[0].equipmentId, null);
   assert.equal(findLegacyEquipmentMatches(first[0], [createEquipmentProfile({ nickname: "EBZ8500", equipmentType: "Blower" })]).length, 1);
+});
+
+test("service records retain paused job status and next step for later resume", () => {
+  const waiting = createServiceRecord({
+    equipmentId: "equipment-1",
+    status: "waiting-for-parts",
+    nextStep: "Install carburetor kit and test hot restart",
+    partsReplaced: ["Carburetor kit"]
+  });
+  assert.equal(waiting.status, "waiting-for-parts");
+  assert.equal(waiting.nextStep, "Install carburetor kit and test hot restart");
+  const finished = createServiceRecord({ ...waiting, status: "completed", outcome: "Started and ran normally" });
+  assert.equal(finished.id, waiting.id);
+  assert.equal(finished.status, "completed");
+  assert.equal(finished.nextStep, waiting.nextStep);
+  assert.equal(createServiceRecord({ status: "unknown-status" }).status, "in-progress");
+});
+
+test("diagnostic sessions preserve prior work as reported context", () => {
+  const priorWork = [{ system: "recoil-starter", description: "Customer replaced recoil", source: "customer-report", outcome: "unchanged", date: "last week" }];
+  const session = createDiagnosticSession({ priorWork });
+  assert.deepEqual(session.priorWork, priorWork);
 });
 
 test("only exact, sourced, reviewed model references are applicable", () => {

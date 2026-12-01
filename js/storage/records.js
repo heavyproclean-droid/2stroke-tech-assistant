@@ -49,6 +49,7 @@ export function createDiagnosticSession(input, now = new Date().toISOString()) {
     startingSymptom: String(input.startingSymptom || "").trim(),
     answers: Array.isArray(input.answers) ? input.answers : [],
     measurements: Array.isArray(input.measurements) ? input.measurements : [],
+    priorWork: Array.isArray(input.priorWork) ? input.priorWork : [],
     suggestedCause: String(input.suggestedCause || "").trim(),
     suggestedChecks: Array.isArray(input.suggestedChecks) ? input.suggestedChecks : [],
     confirmedFinding: String(input.confirmedFinding || "").trim(),
@@ -67,6 +68,10 @@ export function createServiceRecord(input, now = new Date().toISOString()) {
     equipmentId: input.equipmentId || null,
     diagnosticSessionId: input.diagnosticSessionId || null,
     occurredAt: input.occurredAt || now,
+    status: ["in-progress", "waiting-for-parts", "ready-to-test", "completed"].includes(input.status)
+      ? input.status
+      : "in-progress",
+    nextStep: String(input.nextStep || "").trim(),
     customerComplaint: String(input.customerComplaint || "").trim(),
     checksPerformed: Array.isArray(input.checksPerformed) ? input.checksPerformed : [],
     confirmedFinding: String(input.confirmedFinding || "").trim(),
@@ -186,6 +191,7 @@ export function convertLegacyServiceLogs(logs, migratedAt = new Date().toISOStri
       legacyDate,
       legacyOriginal: entry && typeof entry === "object" ? structuredClone(entry) : entry,
       legacyImported: true,
+      status: "completed",
       createdAt: occurredAt
     }, migratedAt);
   });

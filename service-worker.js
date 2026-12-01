@@ -1,4 +1,4 @@
-const CACHE_NAME = "2stroke-tech-v13";
+const CACHE_NAME = "2stroke-tech-v15";
 
 const FILES_TO_CACHE = [
   "./",

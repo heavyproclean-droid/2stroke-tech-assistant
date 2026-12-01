@@ -370,7 +370,7 @@ button:disabled {
   margin: 16px 0;
   border: 1px solid var(--border-color);
   border-radius: 14px;
-  background: linear-gradient(145deg, #252d32, #151a1d);
+  background: #fbfbfa;
 }
 
 .carburetor-exploded-diagram {
@@ -384,19 +384,20 @@ button:disabled {
   cursor: pointer;
 }
 
-.carb-assembly-title { fill: #ffad55; font: 700 17px Arial, Helvetica, sans-serif; letter-spacing: 2px; }
-.carb-assembly-note { fill: #d6dcdf; font: 13px Arial, Helvetica, sans-serif; }
-.carb-part-label { fill: #f4f5f5; font: 13px Arial, Helvetica, sans-serif; text-anchor: middle; }
-.carb-part-number { fill: #ff9b37; font: 700 12px Arial, Helvetica, sans-serif; text-anchor: middle; }
-.carb-metal { fill: url(#metalGradient); stroke: #e0e5e7; stroke-width: 2; }
-.carb-cover { fill: url(#coverGradient); stroke: #ff9b37; stroke-width: 2; }
-.carb-gasket { fill: #bc6628; stroke: #ffc176; stroke-width: 2; }
-.carb-diaphragm { fill: #e5b35f; stroke: #ffdc93; stroke-width: 2; }
-.carb-inner-line { fill: none; stroke: #69777e; stroke-width: 3; }
-.carb-flow { fill: none; stroke: #ff9b37; stroke-width: 3; stroke-dasharray: 5 6; }
-.carb-axis { stroke: #8a969c; stroke-width: 2; stroke-dasharray: 7 8; }
-.carb-leader { fill: none; stroke: #849197; stroke-width: 1.5; stroke-dasharray: 4 4; }
-.carb-small-part { fill: #b9c2c6; stroke: #eff2f3; stroke-width: 1.5; }
+.carb-assembly-title { fill: #202427; font: 700 17px Arial, Helvetica, sans-serif; letter-spacing: 2px; }
+.carb-assembly-note { fill: #4d555a; font: 13px Arial, Helvetica, sans-serif; }
+.carb-frame { fill: none; stroke: #394146; stroke-width: 1.5; }
+.carb-part-label { fill: #202427; font: 13px Arial, Helvetica, sans-serif; text-anchor: middle; }
+.carb-part-number { fill: #a84d08; font: 700 12px Arial, Helvetica, sans-serif; text-anchor: middle; }
+.carb-metal { fill: url(#metalGradient); stroke: #30383c; stroke-width: 2; }
+.carb-cover { fill: url(#coverGradient); stroke: #30383c; stroke-width: 2; }
+.carb-gasket { fill: #e4e5e3; stroke: #30383c; stroke-width: 2; }
+.carb-diaphragm { fill: #f5f1e9; stroke: #30383c; stroke-width: 2; }
+.carb-inner-line { fill: none; stroke: #566168; stroke-width: 2; }
+.carb-flow { fill: none; stroke: #ad5c1b; stroke-width: 2; stroke-dasharray: 5 6; }
+.carb-axis { stroke: #737d82; stroke-width: 1.5; stroke-dasharray: 6 7; }
+.carb-leader { fill: none; stroke: #697277; stroke-width: 1.25; stroke-dasharray: 4 4; }
+.carb-small-part { fill: #e6e8e8; stroke: #30383c; stroke-width: 1.5; }
 .carb-diagram-part:focus-visible { outline: none; }
 .carb-diagram-part:focus-visible .carb-shape,
 .carb-diagram-part.selected .carb-shape { stroke: #ff9b37; stroke-width: 4; filter: drop-shadow(0 0 7px #f5822070); }

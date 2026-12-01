@@ -52,6 +52,13 @@ test("every guided answer points to a real step and unknown model is supported",
   assert.match(read("js/guidedDiagnostics.js"), /I.m not sure yet/);
 });
 
+test("complaint field text follows the active readable text and control colors", () => {
+  const styles = read("css/style.css");
+  assert.match(styles, /#diagnosticsView input, #diagnosticsView select, #diagnosticsView textarea/);
+  assert.match(styles, /color: var\(--text-color, #1a1a1a\); background: var\(--control-bg, #fff\)/);
+  assert.match(styles, /body\.dark-mode[\s\S]*--control-bg: #20282c/);
+});
+
 test("all local page, manifest, and service-worker resources exist", () => {
   const html = read("index.html");
   const manifest = JSON.parse(read("manifest.json"));
@@ -74,7 +81,7 @@ test("all local page, manifest, and service-worker resources exist", () => {
 test("the service worker caches all first-release modules and refreshes the app cache", () => {
   const worker = read("service-worker.js");
 
-  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v12"/);
+  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v13"/);
   assert.match(worker, /"\.\/js\/guidedDiagnostics\.js"/);
   assert.match(worker, /"\.\/js\/equipmentWorkspace\.js"/);
   assert.match(worker, /"\.\/js\/storage\/records\.js"/);

@@ -36,6 +36,7 @@ export function scoreEngine(diagnosticState) {
   // Apply compression scoring
   scoreCompression(
     diagnosticState.compression,
+    diagnosticState.compressionMinimum,
     scores
   );
 
@@ -73,18 +74,6 @@ export function scoreEngine(diagnosticState) {
     .filter(result => result.score > 0)
 
     .sort((a, b) => b.score - a.score);
-
-  // Calculate confidence percentages
-  const highestScore =
-    rankedResults[0]?.score || 1;
-
-  rankedResults.forEach(result => {
-
-    result.confidence = Math.round(
-      (result.score / highestScore) * 100
-    );
-
-  });
 
   return rankedResults;
 }

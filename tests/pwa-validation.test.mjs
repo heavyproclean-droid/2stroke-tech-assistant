@@ -20,8 +20,20 @@ test("HTML loads the diagnostic tree before the app as an ES module", () => {
     html.indexOf("js/engine/diagnostics.js") < html.indexOf("js/app.js")
   );
   assert.match(app, /scoreEngine\(state\)/);
-  assert.match(app, /Ranked likely causes/);
+  assert.match(app, /Possible causes, ranked by matching evidence/);
   assert.match(app, /\.register\("\.\/service-worker\.js"\)/);
+});
+
+test("guided checks avoid generic compression and overheating diagnoses", () => {
+  const app = read("js/app.js");
+  const diagnostics = read("js/engine/diagnostics.js");
+  const procedures = read("js/data/procedures.js");
+
+  assert.match(app, /overheat: "overheat_cooling"/);
+  assert.match(diagnostics, /compression_spec_check/);
+  assert.match(diagnostics, /overheat_unresolved/);
+  assert.doesNotMatch(diagnostics, /probability:\s*\d+/);
+  assert.doesNotMatch(procedures, /10 turns from thread engagement/);
 });
 
 test("all local page, manifest, and service-worker resources exist", () => {
@@ -46,7 +58,7 @@ test("all local page, manifest, and service-worker resources exist", () => {
 test("the service worker caches the settings module and refreshes the app cache", () => {
   const worker = read("service-worker.js");
 
-  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v9"/);
+  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v10"/);
   assert.match(worker, /"\.\/js\/settings\.js"/);
   assert.match(worker, /"\.\/js\/pro\/upgradeModal\.js"/);
   assert.match(worker, /"\.\/js\/pro\/knowledgeBase\.js"/);
@@ -100,9 +112,15 @@ test("diagnostic scoring ranks matching causes without false low-compression evi
   assert.equal(results[0].procedure.title, "Fuel System Inspection and Repair");
 });
 
-test("compression evidence contributes to the low-compression ranking", () => {
-  const results = scoreEngine({ compression: 80 });
+test("compression is scored against the entered model-specific minimum", () => {
+  const results = scoreEngine({ compression: 80, compressionMinimum: 100 });
 
   assert.equal(results[0].id, "lowCompression");
-  assert.equal(results[0].score, 40);
+  assert.equal(results[0].score, 30);
+});
+
+test("compression without a model-specific minimum does not imply low compression", () => {
+  const results = scoreEngine({ compression: 80 });
+
+  assert.equal(results.some(result => result.id === "lowCompression"), false);
 });

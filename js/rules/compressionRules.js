@@ -1,27 +1,22 @@
 export function scoreCompression(
   psi,
+  modelMinimum,
   scores
 ) {
 
-  if (psi === null || psi === undefined) {
+  if (
+    psi === null ||
+    psi === undefined ||
+    modelMinimum === null ||
+    modelMinimum === undefined ||
+    !Number.isFinite(psi) ||
+    !Number.isFinite(modelMinimum) ||
+    modelMinimum <= 0
+  ) {
     return;
   }
 
-  if (psi < 90) {
-
-    scores.lowCompression += 40;
-
-  } else if (psi < 110) {
-
-    scores.lowCompression += 25;
-
-  } else if (psi < 125) {
-
-    scores.lowCompression += 10;
-
-  } else if (psi >= 130) {
-
-    scores.lowCompression -= 15;
-
+  if (psi < modelMinimum) {
+    scores.lowCompression += 30;
   }
 }

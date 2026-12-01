@@ -29,18 +29,22 @@ import {
 const menuBtn = document.getElementById("menuBtn");
 const closeMenu = document.getElementById("closeMenu");
 const sideMenu = document.getElementById("sideMenu");
+const menuBackdrop = document.getElementById("menuBackdrop");
 
-if (menuBtn) {
-  menuBtn.addEventListener("click", () => {
-    sideMenu.classList.add("open");
-  });
+function setMenuOpen(isOpen) {
+  sideMenu?.classList.toggle("open", isOpen);
+  sideMenu?.setAttribute("aria-hidden", String(!isOpen));
+  menuBtn?.setAttribute("aria-expanded", String(isOpen));
+  if (menuBackdrop) menuBackdrop.hidden = !isOpen;
+  document.body.classList.toggle("menu-open", isOpen);
 }
 
-if (closeMenu) {
-  closeMenu.addEventListener("click", () => {
-    sideMenu.classList.remove("open");
-  });
-}
+menuBtn?.addEventListener("click", () => setMenuOpen(true));
+closeMenu?.addEventListener("click", () => setMenuOpen(false));
+menuBackdrop?.addEventListener("click", () => setMenuOpen(false));
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") setMenuOpen(false);
+});
 
 /* =====================================
    VIEW MANAGEMENT
@@ -56,7 +60,7 @@ function showView(viewId) {
     selectedView.hasAttribute("data-pro-only") &&
     !hasFeature(selectedView.dataset.featureName)
   ) {
-    sideMenu.classList.remove("open");
+    setMenuOpen(false);
     showUpgradeModal(selectedView.dataset.featureName || "Pro Feature");
     return;
   }
@@ -69,7 +73,11 @@ function showView(viewId) {
     selectedView.classList.remove("hidden");
   }
 
-  sideMenu.classList.remove("open");
+  setMenuOpen(false);
+
+  document.querySelectorAll(".nav-item[data-view]").forEach(item => {
+    item.classList.toggle("active", item.dataset.view === viewId);
+  });
 
   window.scrollTo({
     top: 0,
@@ -106,7 +114,7 @@ function updateConnectionStatus() {
   if (navigator.onLine) {
 
     connectionStatus.textContent =
-      "🟢 Online";
+      "Online";
 
     connectionStatus.classList.remove("offline");
     connectionStatus.classList.add("online");
@@ -114,7 +122,7 @@ function updateConnectionStatus() {
   } else {
 
     connectionStatus.textContent =
-      "🔴 Offline";
+      "Offline";
 
     connectionStatus.classList.remove("online");
     connectionStatus.classList.add("offline");
@@ -457,23 +465,28 @@ window.renderNode = function(nodeId) {
   questionsContainer.innerHTML = "";
   diagnosticResult.innerHTML = "";
 
-  // Final diagnosis node
+  // A guided result is a starting point for inspection, not a confirmed failure.
   if (node.diagnosis) {
+    const heading = document.createElement("h3");
+    heading.textContent = node.diagnosis;
+    diagnosticResult.appendChild(heading);
 
-    diagnosticResult.innerHTML = `
-      <h3>${node.diagnosis}</h3>
-      <p>Probability: ${node.probability}%</p>
-      <h4>Recommended Repairs</h4>
-      <ul>
-        ${node.repairs
-          .map(
-            repair =>
-              `<li>${repair}</li>`
-          )
-          .join("")}
-      </ul>
-    `;
+    const explanation = document.createElement("p");
+    explanation.className = "diagnostic-caveat";
+    explanation.textContent = "Possible cause based on these answers. Confirm with the equipment manufacturer’s service procedure before replacing parts or making adjustments.";
+    diagnosticResult.appendChild(explanation);
 
+    const checksHeading = document.createElement("h4");
+    checksHeading.textContent = "Checks to make next";
+    diagnosticResult.appendChild(checksHeading);
+
+    const repairList = document.createElement("ul");
+    (node.repairs || []).forEach(repair => {
+      const item = document.createElement("li");
+      item.textContent = repair;
+      repairList.appendChild(item);
+    });
+    diagnosticResult.appendChild(repairList);
     return;
   }
 
@@ -531,7 +544,7 @@ if (beginDiagnosisBtn) {
         nostart: "no_start_spark",
         dies: "starts_dies_idle",
         nospark: "ignition_failure",
-        overheat: "low_compression",
+        overheat: "overheat_cooling",
         bogging: "bog_wot_filter",
         smoke: "smoke_mix"
       };
@@ -614,6 +627,8 @@ document
 function buildDiagnosticState() {
   const compressionValue =
     document.getElementById("compressionInput")?.value.trim() || "";
+  const compressionMinimumValue =
+    document.getElementById("compressionMinimumInput")?.value.trim() || "";
 
   return {
 
@@ -622,7 +637,12 @@ function buildDiagnosticState() {
     compression:
       compressionValue === ""
         ? null
-        : Number(compressionValue)
+        : Number(compressionValue),
+
+    compressionMinimum:
+      compressionMinimumValue === ""
+        ? null
+        : Number(compressionMinimumValue)
 
   };
 
@@ -662,19 +682,43 @@ if (
         return;
       }
 
+      if (
+        state.compressionMinimum !== null &&
+        (
+          !Number.isFinite(state.compressionMinimum) ||
+          state.compressionMinimum <= 0 ||
+          state.compressionMinimum > 300
+        )
+      ) {
+        alert("Enter the model’s service-manual minimum from 1 to 300 PSI.");
+        return;
+      }
+
       const rankedResults =
         scoreEngine(state);
 
       advancedResults.replaceChildren();
 
       const heading = document.createElement("h3");
-      heading.textContent = "Ranked likely causes";
+      heading.textContent = "Possible causes, ranked by matching evidence";
       advancedResults.appendChild(heading);
+
+      const scoreNote = document.createElement("p");
+      scoreNote.className = "diagnostic-caveat";
+      scoreNote.textContent = "Scores help prioritize checks; they are not probabilities. Confirm readings and repair steps with the equipment maker’s service information.";
+      advancedResults.appendChild(scoreNote);
+
+      if (state.compression !== null && state.compressionMinimum === null) {
+        const compressionNote = document.createElement("p");
+        compressionNote.className = "diagnostic-caveat";
+        compressionNote.textContent = "Compression was not scored because the model-specific minimum was not entered.";
+        advancedResults.appendChild(compressionNote);
+      }
 
       if (rankedResults.length === 0) {
         const emptyState = document.createElement("p");
         emptyState.textContent =
-          "Select one or more present symptoms or enter a compression reading to see ranked results.";
+          "Select a symptom or enter both a compression reading and the model-specific minimum to see ranked results.";
         advancedResults.appendChild(emptyState);
         return;
       }
@@ -703,11 +747,11 @@ if (
         causeHeading.textContent = `${index + 1}. ${result.name}`;
         card.appendChild(causeHeading);
 
-        const confidence = document.createElement("p");
-        confidence.textContent =
-          `${result.confidence}% confidence - Score ${result.score} - ` +
+        const scoreSummary = document.createElement("p");
+        scoreSummary.textContent =
+          `Evidence score: ${result.score} - ` +
           `${result.difficulty} - ${result.repairTime}`;
-        card.appendChild(confidence);
+        card.appendChild(scoreSummary);
 
         appendList(card, "Inspections", result.inspections);
         appendList(card, "Tests", result.tests);

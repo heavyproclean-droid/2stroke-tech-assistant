@@ -72,16 +72,15 @@ export const procedures = {
     ],
 
     steps: [
+      "Identify the equipment model and carburetor model before making an adjustment.",
       "Verify fresh fuel is installed.",
       "Inspect air filter condition.",
-      "Reset carburetor to known baseline settings.",
-      "For unknown settings, turn the inner idle adjustment screw counterclockwise until it clicks.",
-      "Turn the screw clockwise 10 turns from thread engagement.",
+      "Check the model’s service information for the correct baseline settings, tool, and adjustment limits.",
+      "Do not guess at screw turns or force an adjustment screw against its seat.",
+      "If the engine surges, races, or appears to run lean, stop and check for fuel restrictions or air leaks before tuning.",
       "Start the engine.",
       "Allow engine to reach operating temperature.",
-      "Adjust low-speed circuit for smooth idle.",
-      "Adjust for crisp throttle response.",
-      "Adjust high-speed circuit if required.",
+      "Make only the adjustments specified by the manufacturer, using its safety and RPM limits.",
       "Verify engine accelerates cleanly and idles properly."
     ]
   },

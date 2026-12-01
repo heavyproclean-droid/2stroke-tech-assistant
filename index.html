@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#d32f2f">
+  <meta name="theme-color" content="#171c20">
 
   <title>2-Stroke Tech Assistant</title>
 
@@ -16,54 +16,30 @@
 
   <!-- SIDE MENU -->
 
-  <nav id="sideMenu" class="side-menu">
+  <button id="menuBackdrop" class="menu-backdrop" type="button" aria-label="Close navigation" hidden></button>
 
-    <button id="closeMenu" class="close-menu">
-      ✕
-    </button>
-
-    <ul>
-
-      <li data-view="homeView">🏠 Home</li>
-
-      <li data-view="diagnosticsView">
-        🔍 Guided Diagnostics
-      </li>
-
-      <li data-view="advancedView">
-        🔒 Advanced Diagnostics (Pro)
-      </li>
-
-      <li data-view="serviceLogView">
-        🔒 Service Logs (Pro)
-      </li>
-
-      <li data-view="knowledgeView">
-        🔒 Knowledge Base (Pro)
-      </li>
-
-      <li data-view="feedbackView">
-        💬 Send Feedback
-      </li>
-
-      <li data-view="settingsView">
-        ⚙ Settings
-      </li>
-
-      <li data-view="proView">
-        ⭐ Unlock Pro
-      </li>
-
-      <li data-view="aboutView">
-        ℹ About
-      </li>
-
-      <li data-view="disclaimerView">
-        ⚠ Disclaimer
-      </li>
-
-    </ul>
-
+  <nav id="sideMenu" class="side-menu" aria-label="Main navigation" aria-hidden="true">
+    <div class="menu-brand">
+      <img src="assets/icon-192.png" alt="" width="48" height="48">
+      <div class="menu-brand-copy"><strong>2-STROKE</strong><span>TECH ASSISTANT</span></div>
+      <button id="closeMenu" class="close-menu" type="button" aria-label="Close menu">×</button>
+    </div>
+    <p class="menu-group-label">WORKSHOP</p>
+    <div class="menu-items">
+      <button class="nav-item active" type="button" data-view="homeView"><span aria-hidden="true">⌂</span>Home</button>
+      <button class="nav-item" type="button" data-view="diagnosticsView"><span aria-hidden="true">⌕</span>Guided Diagnosis</button>
+      <button class="nav-item" type="button" data-view="advancedView"><span aria-hidden="true">◎</span>Advanced Diagnosis <small>PRO</small></button>
+      <button class="nav-item" type="button" data-view="serviceLogView"><span aria-hidden="true">▤</span>Service Records <small>PRO</small></button>
+      <button class="nav-item" type="button" data-view="knowledgeView"><span aria-hidden="true">▧</span>Parts &amp; Reference <small>PRO</small></button>
+    </div>
+    <p class="menu-group-label menu-group-secondary">APP</p>
+    <div class="menu-items">
+      <button class="nav-item" type="button" data-view="settingsView"><span aria-hidden="true">⚙</span>Settings</button>
+      <button class="nav-item" type="button" data-view="feedbackView"><span aria-hidden="true">✉</span>Feedback</button>
+      <button class="nav-item" type="button" data-view="proView"><span aria-hidden="true">★</span>Explore Pro</button>
+      <button class="nav-item" type="button" data-view="aboutView"><span aria-hidden="true">ⓘ</span>About</button>
+      <button class="nav-item" type="button" data-view="disclaimerView"><span aria-hidden="true">⚠</span>Safety &amp; Disclaimer</button>
+    </div>
   </nav>
 
   <main class="container">
@@ -71,62 +47,51 @@
     <!-- HEADER -->
 
     <header class="app-header">
-
-      <button id="menuBtn" class="menu-btn">
-        ☰
+      <button id="menuBtn" class="menu-btn" type="button" aria-label="Open menu" aria-controls="sideMenu" aria-expanded="false">
+        <span></span><span></span><span></span>
       </button>
-
-      <h1>2-Stroke Tech Assistant</h1>
-
+      <img class="header-mark" src="assets/icon-192.png" alt="" width="42" height="42">
+      <h1>2-Stroke <span>Tech Assistant</span></h1>
     </header>
 
-    <div id="connectionStatus" class="status online">
-      🟢 Online
-    </div>
+    <div id="connectionStatus" class="status online">Online</div>
 
-    <button id="installBtn" type="button" hidden>
-      📲 Install App
-    </button>
+    <button id="installBtn" type="button" hidden>Install App</button>
 
     <!-- HOME -->
-
     <div id="homeView" class="view">
-
-      <section class="card">
-
-        <h2>Quick Actions</h2>
-
-        <button data-view="diagnosticsView">
-          🔍 Guided Diagnostics
-        </button>
-
-        <button data-view="advancedView">
-          🔒 Advanced Diagnostics (Pro)
-        </button>
-
-        <button data-view="serviceLogView">
-          🔒 Service Logs (Pro)
-        </button>
-
-        <button data-view="knowledgeView">
-          🔒 Knowledge Base (Pro)
-        </button>
-
-        <button data-view="feedbackView">
-          💬 Send Feedback
-        </button>
-
+      <section class="home-hero" aria-labelledby="homeTitle">
+        <div class="home-hero-copy">
+          <p class="eyebrow">FIELD SERVICE TOOLKIT</p>
+          <h2 id="homeTitle">Find the next right check.</h2>
+          <p>Work through clear checks, record what you find, and use the equipment maker’s specifications when they matter.</p>
+          <button class="primary-action" type="button" data-view="diagnosticsView">Start a diagnosis <span aria-hidden="true">→</span></button>
+        </div>
+        <img class="hero-mark" src="assets/icon-192.png" alt="2-Stroke Tech Assistant piston and gear mark" width="150" height="150">
       </section>
-
+      <section class="home-section" aria-labelledby="toolsTitle">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR WORKSPACE</p><h2 id="toolsTitle">Tools for the job</h2></div>
+          <p>Pick up where the repair needs you.</p>
+        </div>
+        <div class="home-action-grid">
+          <button class="home-action-card" type="button" data-view="advancedView"><span class="action-icon" aria-hidden="true">◎</span><span class="action-copy"><strong>Compare symptoms</strong><small>Rank possible causes from what you observe</small></span><span class="action-arrow" aria-hidden="true">→</span><span class="pro-badge">PRO</span></button>
+          <button class="home-action-card" type="button" data-view="serviceLogView"><span class="action-icon" aria-hidden="true">▤</span><span class="action-copy"><strong>Service records</strong><small>Capture the machine and work completed</small></span><span class="action-arrow" aria-hidden="true">→</span><span class="pro-badge">PRO</span></button>
+          <button class="home-action-card" type="button" data-view="knowledgeView"><span class="action-icon" aria-hidden="true">▧</span><span class="action-copy"><strong>Parts &amp; reference</strong><small>Learn common systems and identify components</small></span><span class="action-arrow" aria-hidden="true">→</span><span class="pro-badge">PRO</span></button>
+          <button class="home-action-card" type="button" data-view="settingsView"><span class="action-icon" aria-hidden="true">⚙</span><span class="action-copy"><strong>Field settings</strong><small>Adjust text size, contrast, and glove mode</small></span><span class="action-arrow" aria-hidden="true">→</span></button>
+        </div>
+        <p class="home-note"><span class="note-dot"></span> Start with the symptom. Confirm repairs with the correct service information for your make and model.</p>
+      </section>
     </div>
 
-    <!-- GUIDED DIAGNOSTICS -->
+
 
     <div id="diagnosticsView" class="view hidden">
 
       <section class="card">
 
         <h2>Guided Diagnostics</h2>
+        <p class="knowledge-note">Answer what you can. If a measurement or specification is unknown, choose that option and verify it for the exact model.</p>
 
         <label for="symptom">Starting Symptom</label>
 
@@ -234,7 +199,7 @@
     </div>
 
     <label for="compressionInput">
-      Compression PSI
+      Measured compression (PSI)
     </label>
 
     <input
@@ -243,7 +208,21 @@
       min="0"
       max="300"
       step="1"
-      placeholder="120">
+      placeholder="Enter gauge reading">
+
+    <label for="compressionMinimumInput">
+      Model service-manual minimum (PSI)
+    </label>
+
+    <input
+      id="compressionMinimumInput"
+      type="number"
+      min="1"
+      max="300"
+      step="1"
+      placeholder="Look up for this model">
+
+    <p class="knowledge-note">Compression varies by model, gauge, test method, and decompression system. The reading is only compared when you enter the minimum from the correct service information.</p>
 
     <button
       id="runAdvancedDiagnosis"
@@ -573,7 +552,7 @@
 
   <div class="modal-content">
 
-    <h2 id="proModalTitle">🔒 Pro Feature</h2>
+    <h2 id="proModalTitle">Pro Feature</h2>
 
     <p id="proFeatureName">
       This feature requires Pro.

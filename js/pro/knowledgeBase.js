@@ -1,20 +1,27 @@
 import { knowledgeBaseParts } from "../data/knowledgeBase.js";
 
 export function searchKnowledgeBaseParts(query, parts = knowledgeBaseParts) {
-  const searchTerm = query.trim().toLowerCase();
-  if (!searchTerm) return parts;
+  const searchTerms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!searchTerms.length) return parts;
 
-  return parts.filter(part =>
-    [
-      part.name,
-      part.system,
-      part.function,
-      part.referenceNumber,
-      part.partNumber
-    ]
-      .filter(Boolean)
-      .some(value => value.toLowerCase().includes(searchTerm))
-  );
+  const matchesTerms = values => {
+    const searchableText = values.filter(Boolean).join(" ").toLowerCase();
+    return searchTerms.every(term => searchableText.includes(term));
+  };
+  const matchesDirectFields = part => matchesTerms([
+    part.name,
+    part.referenceNumber,
+    part.partNumber
+  ]);
+
+  // Exact names and identifiers are more useful than generic mentions in descriptions.
+  const directMatches = parts.filter(matchesDirectFields);
+  if (directMatches.length) return directMatches;
+
+  return parts.filter(part => matchesTerms([
+    part.system,
+    part.function
+  ]));
 }
 
 export function initializeKnowledgeBase() {

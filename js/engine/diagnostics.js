@@ -27,9 +27,7 @@ const diagnosticTree = {
   },
 
   ignition_failure: {
-    diagnosis: "Ignition System Failure",
-    probability: 95,
-    repairs: [
+    diagnosis: "Ignition System Failure",    repairs: [
       "Inspect spark plug",
       "Check ignition module",
       "Inspect kill-switch wiring",
@@ -39,17 +37,25 @@ const diagnosticTree = {
   },
 
   no_start_compression: {
-    question: "Is compression above 120 PSI?",
+    question: "Does the measured compression meet the specification for this equipment model?",
     options: [
-      { text: "Yes", next: "no_start_fuel" },
-      { text: "No", next: "low_compression" }
+      { text: "Yes, it meets spec", next: "no_start_fuel" },
+      { text: "No, it is below spec", next: "low_compression" },
+      { text: "I do not know the spec", next: "compression_spec_check" }
+    ]
+  },
+
+  compression_spec_check: {
+    diagnosis: "Compression reading needs model-specific context",
+    repairs: [
+      "Find the compression-test procedure and specifications for the exact model.",
+      "Check the gauge, test setup, and any decompression system before interpreting the reading.",
+      "Use a leakdown test or the manufacturer’s next diagnostic step before engine teardown."
     ]
   },
 
   low_compression: {
-    diagnosis: "Low Compression",
-    probability: 90,
-    repairs: [
+    diagnosis: "Low Compression",    repairs: [
       "Inspect piston rings",
       "Inspect cylinder scoring",
       "Inspect piston damage",
@@ -66,9 +72,7 @@ const diagnosticTree = {
   },
 
   flooded_engine: {
-    diagnosis: "Engine Flooding",
-    probability: 85,
-    repairs: [
+    diagnosis: "Engine Flooding",    repairs: [
       "Inspect metering needle",
       "Inspect metering diaphragm",
       "Inspect fuel inlet needle",
@@ -77,9 +81,7 @@ const diagnosticTree = {
   },
 
   fuel_delivery: {
-    diagnosis: "Fuel Delivery Failure",
-    probability: 85,
-    repairs: [
+    diagnosis: "Fuel Delivery Failure",    repairs: [
       "Replace fuel filter",
       "Inspect fuel line in tank",
       "Inspect fuel line at carburetor",
@@ -103,9 +105,7 @@ const diagnosticTree = {
   },
 
   idle_circuit: {
-    diagnosis: "Idle Circuit Restriction",
-    probability: 80,
-    repairs: [
+    diagnosis: "Idle Circuit Restriction",    repairs: [
       "Clean idle circuit",
       "Adjust low-speed circuit",
       "Rebuild carburetor",
@@ -114,9 +114,7 @@ const diagnosticTree = {
   },
 
   runs_on_choke: {
-    diagnosis: "Lean Fuel Condition",
-    probability: 90,
-    repairs: [
+    diagnosis: "Lean Fuel Condition",    repairs: [
       "Clean carburetor low-speed circuit",
       "Inspect fuel filter",
       "Inspect fuel lines",
@@ -135,9 +133,7 @@ const diagnosticTree = {
   },
 
   tank_vent_issue: {
-    diagnosis: "Blocked Tank Vent",
-    probability: 95,
-    repairs: [
+    diagnosis: "Blocked Tank Vent",    repairs: [
       "Clean vent",
       "Replace vent valve",
       "Check fuel cap",
@@ -146,13 +142,93 @@ const diagnosticTree = {
   },
 
   intermittent_fuel: {
-    diagnosis: "Intermittent Fuel Delivery",
-    probability: 78,
-    repairs: [
+    diagnosis: "Intermittent Fuel Delivery",    repairs: [
       "Check fuel pickup",
       "Inspect fuel lines",
       "Test fuel pump diaphragm",
       "Inspect carburetor metering system"
+    ]
+  },
+
+  // =====================================
+  // OVERHEATING
+  // =====================================
+
+  overheat_cooling: {
+    question: "After the engine cools, are the cooling fins or fan-air inlet blocked with grass, dust, or debris?",
+    options: [
+      { text: "Yes", next: "cooling_airflow_blocked" },
+      { text: "No", next: "overheat_lean_symptoms" }
+    ]
+  },
+
+  cooling_airflow_blocked: {
+    diagnosis: "Cooling airflow may be restricted",
+    repairs: [
+      "Stop the engine and let it cool completely before inspection.",
+      "Check the cooling-air inlet, fan, shroud, and cylinder fins for packed debris.",
+      "Clean only as directed by the equipment manufacturer and reinstall all covers."
+    ]
+  },
+
+  overheat_lean_symptoms: {
+    question: "Does it also surge or race at idle, or run only with the choke partly on?",
+    options: [
+      { text: "Yes", next: "overheat_lean_condition" },
+      { text: "No", next: "overheat_exhaust_check" }
+    ]
+  },
+
+  overheat_lean_condition: {
+    diagnosis: "A lean-running condition needs to be ruled out",
+    repairs: [
+      "Avoid continued operation until the cause is checked.",
+      "Inspect fuel quality, fuel lines, filter, tank vent, intake, and carburetor settings.",
+      "Have the crankcase pressure- and vacuum-tested to the manufacturer’s specification if an air leak is suspected.",
+      "Use the exact carburetor procedure for this equipment model; do not guess at adjustment settings."
+    ]
+  },
+
+  overheat_exhaust_check: {
+    question: "Is the spark-arrestor screen or exhaust outlet visibly restricted?",
+    options: [
+      { text: "Yes", next: "overheat_exhaust_restriction" },
+      { text: "No", next: "overheat_fuel_check" }
+    ]
+  },
+
+  overheat_exhaust_restriction: {
+    diagnosis: "An exhaust restriction may be contributing",
+    repairs: [
+      "Let the muffler cool completely before inspection.",
+      "Clean or replace the spark-arrestor screen according to the equipment maker’s instructions.",
+      "Reinstall all guards and exhaust parts before running the equipment."
+    ]
+  },
+
+  overheat_fuel_check: {
+    question: "Is the fuel fresh and mixed to the ratio specified for this exact model?",
+    options: [
+      { text: "No or unsure", next: "overheat_fuel_mixture" },
+      { text: "Yes", next: "overheat_unresolved" }
+    ]
+  },
+
+  overheat_fuel_mixture: {
+    diagnosis: "Fuel quality or mixture needs verification",
+    repairs: [
+      "Confirm the required fuel type and oil ratio in the model’s manual.",
+      "Replace stale or incorrectly mixed fuel using an approved container and disposal method.",
+      "Recheck operation only after the correct fuel is installed."
+    ]
+  },
+
+  overheat_unresolved: {
+    diagnosis: "Overheating cause not identified by these checks",
+    repairs: [
+      "Do not keep running an engine that continues to overheat.",
+      "Verify carburetor, ignition, cooling-system, and fuel specifications for the exact model.",
+      "Use model-specific service information or have a qualified technician inspect the engine."
     ]
   },
 
@@ -169,9 +245,7 @@ const diagnosticTree = {
   },
 
   air_filter: {
-    diagnosis: "Restricted Air Filter",
-    probability: 88,
-    repairs: [
+    diagnosis: "Restricted Air Filter",    repairs: [
       "Clean or replace air filter",
       "Clean filter housing",
       "Inspect intake for restriction"
@@ -188,9 +262,7 @@ const diagnosticTree = {
   },
 
   rich_mix: {
-    diagnosis: "Rich Fuel Mixture",
-    probability: 82,
-    repairs: [
+    diagnosis: "Rich Fuel Mixture",    repairs: [
       "Clean carburetor",
       "Inspect metering diaphragm",
       "Verify choke operation",
@@ -199,9 +271,7 @@ const diagnosticTree = {
   },
 
   lean_mix: {
-    diagnosis: "Lean Fuel Mixture",
-    probability: 82,
-    repairs: [
+    diagnosis: "Lean Fuel Mixture",    repairs: [
       "Check tank vent",
       "Inspect fuel delivery",
       "Check carburetor settings",
@@ -210,9 +280,7 @@ const diagnosticTree = {
   },
 
   carburetor_bog: {
-    diagnosis: "Carburetor or Fuel Delivery Issue",
-    probability: 80,
-    repairs: [
+    diagnosis: "Carburetor or Fuel Delivery Issue",    repairs: [
       "Service carburetor",
       "Replace fuel filter",
       "Inspect fuel lines",
@@ -233,9 +301,7 @@ const diagnosticTree = {
   },
 
   oil_mix: {
-    diagnosis: "Oil-Rich or Oil-Fouled Operation",
-    probability: 84,
-    repairs: [
+    diagnosis: "Oil-Rich or Oil-Fouled Operation",    repairs: [
       "Verify manufacturer oil ratio",
       "Drain contaminated fuel",
       "Inspect spark plug",
@@ -244,9 +310,7 @@ const diagnosticTree = {
   },
 
   rich_smoke: {
-    diagnosis: "Black Smoke / Rich Mixture",
-    probability: 86,
-    repairs: [
+    diagnosis: "Black Smoke / Rich Mixture",    repairs: [
       "Clean air filter",
       "Clean carburetor",
       "Check choke operation",

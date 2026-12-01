@@ -731,88 +731,138 @@
     </button>
     <h2 id="carburetorGuideTitle">Diaphragm Carburetor Exploded View</h2>
     <p id="carburetorGuideDescription">
-      Original generic reference diagram, not an OEM drawing or exact assembly
-      sequence. It covers common diaphragm-carburetor components; layouts, gasket
-      order, settings, and service kits vary. Identify the full stamped model first.
+      Generic visual map of a diaphragm carburetor. It shows how the pump-side and
+      metering-side layers relate to the body; it is not an exact assembly order.
+      Gasket and diaphragm order, passages, and hardware vary by model. Use the
+      full carburetor ID and its manual before disassembly or reassembly.
     </p>
 
     <div class="carb-diagram-scroll" role="region" tabindex="0"
-      aria-label="Scrollable exploded carburetor diagram">
+      aria-label="Scrollable illustrated carburetor assembly">
       <svg id="carburetorExplodedDiagram" class="carburetor-exploded-diagram"
-        viewBox="0 0 1100 360" role="group" aria-label="Clickable generic carburetor components">
-      <path class="carb-connector" d="M140 86 H165 M285 86 H310 M430 86 H455 M575 86 H630 M750 86 H775 M895 86 H920" />
-      <g class="carb-diagram-part" data-carb-part-id="pump-cover" role="button" tabindex="0" aria-label="01 Fuel-pump cover">
-        <rect x="20" y="45" width="120" height="82" rx="8" />
-        <text x="80" y="78" text-anchor="middle">01</text>
-        <text x="80" y="102" text-anchor="middle">Pump cover</text>
-      </g>
-      <g class="carb-diagram-part" data-carb-part-id="pump-gasket" role="button" tabindex="0" aria-label="02 Pump gasket">
-        <rect x="165" y="45" width="120" height="82" rx="8" />
-        <text x="225" y="78" text-anchor="middle">02</text>
-        <text x="225" y="102" text-anchor="middle">Pump gasket</text>
-      </g>
-      <g class="carb-diagram-part" data-carb-part-id="pump-diaphragm" role="button" tabindex="0" aria-label="03 Fuel-pump diaphragm">
-        <rect x="310" y="45" width="120" height="82" rx="8" />
-        <text x="370" y="78" text-anchor="middle">03</text>
-        <text x="370" y="102" text-anchor="middle">Pump diaphragm</text>
-      </g>
-      <g class="carb-diagram-part" data-carb-part-id="carburetor-body" role="button" tabindex="0" aria-label="04 Carburetor body">
-        <rect x="455" y="45" width="120" height="82" rx="8" />
-        <text x="515" y="78" text-anchor="middle">04</text>
-        <text x="515" y="102" text-anchor="middle">Carb body</text>
-      </g>
-      <g class="carb-diagram-part" data-carb-part-id="metering-diaphragm" role="button" tabindex="0" aria-label="09 Metering diaphragm">
-        <rect x="630" y="45" width="120" height="82" rx="8" />
-        <text x="690" y="78" text-anchor="middle">09</text>
-        <text x="690" y="102" text-anchor="middle">Metering diaphragm</text>
-      </g>
-      <g class="carb-diagram-part" data-carb-part-id="metering-gasket" role="button" tabindex="0" aria-label="10 Metering-cover gasket">
-        <rect x="775" y="45" width="120" height="82" rx="8" />
-        <text x="835" y="78" text-anchor="middle">10</text>
-        <text x="835" y="102" text-anchor="middle">Metering gasket</text>
-      </g>
-      <g class="carb-diagram-part" data-carb-part-id="metering-cover" role="button" tabindex="0" aria-label="11 Metering cover">
-        <rect x="920" y="45" width="120" height="82" rx="8" />
-        <text x="980" y="78" text-anchor="middle">11</text>
-        <text x="980" y="102" text-anchor="middle">Metering cover</text>
-      </g>
+        viewBox="0 0 1120 520" role="group" aria-label="Clickable generic layered carburetor illustration">
+        <defs>
+          <linearGradient id="metalGradient" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#e6eaec"/><stop offset=".45" stop-color="#9da8ad"/><stop offset="1" stop-color="#56636a"/>
+          </linearGradient>
+          <linearGradient id="coverGradient" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#ffc16d"/><stop offset="1" stop-color="#b85a16"/>
+          </linearGradient>
+          <filter id="carbShadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#000" flood-opacity=".4"/>
+          </filter>
+          <marker id="carbArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#ff9b37"/>
+          </marker>
+        </defs>
 
-      <path class="carb-connector" d="M145 245 H165 M300 245 H320 M455 245 H475 M610 245 H630 M765 245 H785 M920 245 H940" />
-      <g class="carb-diagram-part" data-carb-part-id="fuel-strainer" role="button" tabindex="0" aria-label="05 Fuel strainer">
-        <rect x="20" y="205" width="125" height="82" rx="8" />
-        <text x="82" y="238" text-anchor="middle">05</text>
-        <text x="82" y="262" text-anchor="middle">Fuel strainer</text>
-      </g>
-      <g class="carb-diagram-part" data-carb-part-id="inlet-needle" role="button" tabindex="0" aria-label="06 Inlet needle">
-        <rect x="165" y="205" width="135" height="82" rx="8" />
-        <text x="232" y="238" text-anchor="middle">06</text>
-        <text x="232" y="262" text-anchor="middle">Inlet needle</text>
-      </g>
-      <g class="carb-diagram-part" data-carb-part-id="metering-spring" role="button" tabindex="0" aria-label="07 Metering spring">
-        <rect x="320" y="205" width="135" height="82" rx="8" />
-        <text x="387" y="238" text-anchor="middle">07</text>
-        <text x="387" y="262" text-anchor="middle">Metering spring</text>
-      </g>
-      <g class="carb-diagram-part" data-carb-part-id="metering-lever" role="button" tabindex="0" aria-label="08 Metering lever">
-        <rect x="475" y="205" width="135" height="82" rx="8" />
-        <text x="542" y="238" text-anchor="middle">08</text>
-        <text x="542" y="262" text-anchor="middle">Metering lever</text>
-      </g>
-      <g class="carb-diagram-part" data-carb-part-id="throttle-shaft" role="button" tabindex="0" aria-label="12 Throttle plate and shaft">
-        <rect x="630" y="205" width="135" height="82" rx="8" />
-        <text x="697" y="238" text-anchor="middle">12</text>
-        <text x="697" y="262" text-anchor="middle">Throttle plate</text>
-      </g>
-      <g class="carb-diagram-part" data-carb-part-id="choke-shaft" role="button" tabindex="0" aria-label="13 Choke plate and shaft">
-        <rect x="785" y="205" width="135" height="82" rx="8" />
-        <text x="852" y="238" text-anchor="middle">13</text>
-        <text x="852" y="262" text-anchor="middle">Choke plate</text>
-      </g>
-      <g class="carb-diagram-part" data-carb-part-id="mixture-needles" role="button" tabindex="0" aria-label="14 Mixture needles">
-        <rect x="940" y="205" width="135" height="82" rx="8" />
-        <text x="1007" y="238" text-anchor="middle">14</text>
-        <text x="1007" y="262" text-anchor="middle">Mixture needles</text>
-      </g>
+        <text x="44" y="38" class="carb-assembly-title">PUMP SIDE</text>
+        <text x="452" y="38" class="carb-assembly-title">CAST BODY</text>
+        <text x="824" y="38" class="carb-assembly-title">METERING SIDE</text>
+        <text x="44" y="61" class="carb-assembly-note">Layered covers and flexible parts sit against opposite faces of the body.</text>
+
+        <line class="carb-axis" x1="85" y1="210" x2="1040" y2="210" marker-start="url(#carbArrow)" marker-end="url(#carbArrow)"/>
+
+        <g class="carb-diagram-part" data-carb-part-id="pump-cover" role="button" tabindex="0" aria-label="01 Fuel-pump cover">
+          <g class="carb-shape" filter="url(#carbShadow)">
+            <path class="carb-cover" d="M44 143 Q54 112 84 110 H139 Q163 112 168 139 V281 Q158 301 133 304 H78 Q48 301 44 278 Z"/>
+            <path d="M61 162 Q78 145 105 145 H142 V257 Q123 270 104 269 H61 Z" fill="#763b1a" stroke="#ffd08a" stroke-width="2"/>
+            <circle cx="60" cy="132" r="5" fill="#333b3f"/><circle cx="151" cy="132" r="5" fill="#333b3f"/>
+            <circle cx="60" cy="282" r="5" fill="#333b3f"/><circle cx="151" cy="282" r="5" fill="#333b3f"/>
+          </g>
+          <text x="106" y="330" class="carb-part-number">01</text><text x="106" y="350" class="carb-part-label">Pump cover</text>
+        </g>
+
+        <g class="carb-diagram-part" data-carb-part-id="pump-gasket" role="button" tabindex="0" aria-label="02 Pump gasket">
+          <g class="carb-shape" filter="url(#carbShadow)">
+            <path class="carb-gasket" fill-rule="evenodd" d="M206 132 Q206 120 220 120 H263 Q277 120 277 134 V278 Q277 292 262 292 H221 Q206 292 206 278 Z M220 151 H261 V260 H220 Z"/>
+            <circle cx="215" cy="132" r="4" fill="#34251b"/><circle cx="269" cy="132" r="4" fill="#34251b"/>
+            <circle cx="215" cy="280" r="4" fill="#34251b"/><circle cx="269" cy="280" r="4" fill="#34251b"/>
+          </g>
+          <text x="242" y="330" class="carb-part-number">02</text><text x="242" y="350" class="carb-part-label">Pump gasket</text>
+        </g>
+
+        <g class="carb-diagram-part" data-carb-part-id="pump-diaphragm" role="button" tabindex="0" aria-label="03 Fuel-pump diaphragm">
+          <g class="carb-shape" filter="url(#carbShadow)">
+            <path class="carb-diaphragm" d="M316 134 Q316 122 329 122 H372 Q385 122 385 136 V275 Q385 289 372 289 H329 Q316 289 316 275 Z"/>
+            <path d="M326 164 Q349 150 375 164 M326 248 Q350 262 375 248" class="carb-inner-line"/>
+            <circle cx="350" cy="205" r="10" fill="#8d4d21" stroke="#ffe1a0" stroke-width="2"/>
+          </g>
+          <text x="350" y="330" class="carb-part-number">03</text><text x="350" y="350" class="carb-part-label">Pump diaphragm</text>
+        </g>
+
+        <g class="carb-diagram-part" data-carb-part-id="carburetor-body" role="button" tabindex="0" aria-label="04 Carburetor body">
+          <g class="carb-shape" filter="url(#carbShadow)">
+            <path class="carb-metal" d="M414 128 Q423 104 451 104 H634 Q664 104 675 132 L691 162 V252 L668 282 Q656 302 632 302 H451 Q423 302 414 278 Z"/>
+            <path d="M445 167 Q458 145 482 145 H602 Q625 145 639 166 V241 Q624 261 600 261 H482 Q458 261 445 241 Z" fill="#242c30" stroke="#d8dfe2" stroke-width="3"/>
+            <ellipse cx="540" cy="203" rx="58" ry="33" fill="#121719" stroke="#ff9b37" stroke-width="4"/>
+            <path d="M464 155 C498 180 505 224 464 252 M616 155 C582 180 575 224 616 252" class="carb-inner-line"/>
+            <path d="M460 203 H500 M580 203 H620" class="carb-flow"/>
+            <circle cx="432" cy="130" r="5" fill="#394348"/><circle cx="654" cy="130" r="5" fill="#394348"/>
+            <circle cx="432" cy="276" r="5" fill="#394348"/><circle cx="654" cy="276" r="5" fill="#394348"/>
+          </g>
+          <text x="540" y="330" class="carb-part-number">04</text><text x="540" y="350" class="carb-part-label">Carburetor body</text>
+        </g>
+
+        <g class="carb-diagram-part" data-carb-part-id="metering-diaphragm" role="button" tabindex="0" aria-label="09 Metering diaphragm">
+          <g class="carb-shape" filter="url(#carbShadow)">
+            <path class="carb-diaphragm" d="M720 136 Q720 122 733 122 H776 Q789 122 789 136 V275 Q789 289 776 289 H733 Q720 289 720 275 Z"/>
+            <path d="M731 165 Q755 151 778 165 M731 248 Q755 262 778 248" class="carb-inner-line"/>
+            <circle cx="754" cy="204" r="9" fill="#8d4d21" stroke="#ffe1a0" stroke-width="2"/>
+          </g>
+          <text x="754" y="330" class="carb-part-number">09</text><text x="754" y="350" class="carb-part-label">Metering diaphragm</text>
+        </g>
+
+        <g class="carb-diagram-part" data-carb-part-id="metering-gasket" role="button" tabindex="0" aria-label="10 Metering-cover gasket">
+          <g class="carb-shape" filter="url(#carbShadow)">
+            <path class="carb-gasket" fill-rule="evenodd" d="M829 134 Q829 120 843 120 H884 Q899 120 899 134 V278 Q899 292 884 292 H843 Q829 292 829 278 Z M844 151 H884 V260 H844 Z"/>
+            <circle cx="838" cy="132" r="4" fill="#34251b"/><circle cx="890" cy="132" r="4" fill="#34251b"/>
+            <circle cx="838" cy="280" r="4" fill="#34251b"/><circle cx="890" cy="280" r="4" fill="#34251b"/>
+          </g>
+          <text x="864" y="330" class="carb-part-number">10</text><text x="864" y="350" class="carb-part-label">Metering gasket</text>
+        </g>
+
+        <g class="carb-diagram-part" data-carb-part-id="metering-cover" role="button" tabindex="0" aria-label="11 Metering cover">
+          <g class="carb-shape" filter="url(#carbShadow)">
+            <path class="carb-cover" d="M946 139 Q952 112 980 110 H1032 Q1060 112 1068 140 V278 Q1060 302 1034 304 H983 Q953 302 946 279 Z"/>
+            <path d="M969 154 H1045 V263 Q1021 278 995 265 Q976 258 969 240 Z" fill="#763b1a" stroke="#ffd08a" stroke-width="2"/>
+            <circle cx="962" cy="132" r="5" fill="#333b3f"/><circle cx="1050" cy="132" r="5" fill="#333b3f"/>
+            <circle cx="962" cy="282" r="5" fill="#333b3f"/><circle cx="1050" cy="282" r="5" fill="#333b3f"/>
+          </g>
+          <text x="1007" y="330" class="carb-part-number">11</text><text x="1007" y="350" class="carb-part-label">Metering cover</text>
+        </g>
+
+        <text x="42" y="400" class="carb-assembly-title">INTERNAL HARDWARE</text>
+        <path class="carb-leader" d="M120 390 V368 M285 390 V368 M450 390 V368 M615 390 V368 M780 390 V368 M945 390 V368 M1070 390 V368"/>
+
+        <g class="carb-diagram-part" data-carb-part-id="fuel-strainer" role="button" tabindex="0" aria-label="05 Fuel strainer">
+          <ellipse class="carb-small-part carb-shape" cx="120" cy="426" rx="32" ry="17"/><path d="M96 426 H144 M103 416 L137 436 M103 436 L137 416" stroke="#59666c" stroke-width="2"/>
+          <text x="120" y="468" class="carb-part-number">05</text><text x="120" y="487" class="carb-part-label">Fuel strainer</text>
+        </g>
+        <g class="carb-diagram-part" data-carb-part-id="inlet-needle" role="button" tabindex="0" aria-label="06 Inlet needle">
+          <path class="carb-small-part carb-shape" d="M269 411 L302 426 L269 441 Z"/><line x1="269" y1="426" x2="246" y2="426" stroke="#d9e0e2" stroke-width="4"/>
+          <text x="280" y="468" class="carb-part-number">06</text><text x="280" y="487" class="carb-part-label">Inlet needle</text>
+        </g>
+        <g class="carb-diagram-part" data-carb-part-id="metering-spring" role="button" tabindex="0" aria-label="07 Metering spring">
+          <path class="carb-shape" d="M414 412 l14 7 -14 7 14 7 -14 7" fill="none" stroke="#d9e0e2" stroke-width="4"/>
+          <text x="430" y="468" class="carb-part-number">07</text><text x="430" y="487" class="carb-part-label">Metering spring</text>
+        </g>
+        <g class="carb-diagram-part" data-carb-part-id="metering-lever" role="button" tabindex="0" aria-label="08 Metering lever">
+          <path class="carb-small-part carb-shape" d="M557 438 L606 416 L614 422 L575 445 Z"/><circle cx="568" cy="438" r="5" fill="#ff9b37"/>
+          <text x="600" y="468" class="carb-part-number">08</text><text x="600" y="487" class="carb-part-label">Metering lever</text>
+        </g>
+        <g class="carb-diagram-part" data-carb-part-id="throttle-shaft" role="button" tabindex="0" aria-label="12 Throttle plate and shaft">
+          <line x1="730" y1="407" x2="730" y2="446" stroke="#d9e0e2" stroke-width="5"/><ellipse class="carb-small-part carb-shape" cx="730" cy="426" rx="27" ry="8" transform="rotate(-25 730 426)"/>
+          <text x="730" y="468" class="carb-part-number">12</text><text x="730" y="487" class="carb-part-label">Throttle plate</text>
+        </g>
+        <g class="carb-diagram-part" data-carb-part-id="choke-shaft" role="button" tabindex="0" aria-label="13 Choke plate and shaft">
+          <line x1="880" y1="407" x2="880" y2="446" stroke="#d9e0e2" stroke-width="5"/><ellipse class="carb-small-part carb-shape" cx="880" cy="426" rx="27" ry="8" transform="rotate(25 880 426)"/>
+          <text x="880" y="468" class="carb-part-number">13</text><text x="880" y="487" class="carb-part-label">Choke plate</text>
+        </g>
+        <g class="carb-diagram-part" data-carb-part-id="mixture-needles" role="button" tabindex="0" aria-label="14 Mixture needles">
+          <path class="carb-small-part carb-shape" d="M1031 407 L1042 407 L1061 444 L1054 447 Z"/><path class="carb-small-part carb-shape" d="M1070 407 L1081 407 L1097 442 L1090 446 Z"/>
+          <text x="1060" y="468" class="carb-part-number">14</text><text x="1060" y="487" class="carb-part-label">Mixture needles</text>
+        </g>
       </svg>
     </div>
 

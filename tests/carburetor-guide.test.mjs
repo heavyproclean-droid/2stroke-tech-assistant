@@ -46,3 +46,15 @@ test("diagram callouts correspond to unique explainer parts", () => {
     part.name && part.function && part.serviceNote
   ));
 });
+
+test("carburetor view uses drawn layered components instead of labeled boxes", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const svg = html.match(/<svg id="carburetorExplodedDiagram"[\s\S]*?<\/svg>/)?.[0] || "";
+  assert.match(svg, /Pump cover/);
+  assert.match(svg, /Pump diaphragm/);
+  assert.match(svg, /Metering diaphragm/);
+  assert.match(svg, /carb-metal/);
+  assert.match(svg, /carb-gasket/);
+  assert.match(svg, /carb-diaphragm/);
+  assert.doesNotMatch(svg, /<rect\b/);
+});

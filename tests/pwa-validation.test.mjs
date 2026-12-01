@@ -74,7 +74,7 @@ test("all local page, manifest, and service-worker resources exist", () => {
 test("the service worker caches all first-release modules and refreshes the app cache", () => {
   const worker = read("service-worker.js");
 
-  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v11"/);
+  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v12"/);
   assert.match(worker, /"\.\/js\/guidedDiagnostics\.js"/);
   assert.match(worker, /"\.\/js\/equipmentWorkspace\.js"/);
   assert.match(worker, /"\.\/js\/storage\/records\.js"/);

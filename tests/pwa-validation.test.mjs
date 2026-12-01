@@ -81,7 +81,7 @@ test("all local page, manifest, and service-worker resources exist", () => {
 test("the service worker caches all first-release modules and refreshes the app cache", () => {
   const worker = read("service-worker.js");
 
-  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v15"/);
+  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v16"/);
   assert.match(worker, /"\.\/js\/guidedDiagnostics\.js"/);
   assert.match(worker, /"\.\/js\/equipmentWorkspace\.js"/);
   assert.match(worker, /"\.\/js\/storage\/records\.js"/);
@@ -127,6 +127,16 @@ test("prior repair history is surfaced as context without changing evidence rank
     scoreEngine({ noStart: true }),
     scoreEngine({ noStart: true, priorWork: [{ system: "recoil-starter", description: "Replaced recoil" }] })
   );
+});
+
+test("equipment form labels and examples remain readable in dark mode", () => {
+  const html = read("index.html");
+  const styles = read("css/style.css");
+  for (const id of ["equipmentNickname", "equipmentType", "equipmentMake", "equipmentModel", "equipmentYear", "equipmentEngineModel", "equipmentCarburetorModel", "equipmentSerialNumber"]) {
+    assert.match(html, new RegExp(`<label for="${id}">`));
+  }
+  assert.match(html, /class="field-help"/);
+  assert.match(styles, /\.equipment-modal-content[^\{]*\{[^}]*background: var\(--surface-color, #fff\); color: var\(--text-color, #1a1a1a\)/);
 });
 
 test("the unused audio-analysis placeholder is removed", () => {

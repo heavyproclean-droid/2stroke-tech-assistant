@@ -1,4 +1,4 @@
-const MAX_PHOTO_COUNT = 8;
+﻿const MAX_PHOTO_COUNT = 8;
 const MAX_IMAGE_EDGE = 1500;
 
 function loadImage(file) {
@@ -47,7 +47,7 @@ export function renderPhotos(parent, photos = []) {
     image.loading = "lazy";
     figure.appendChild(image);
     const caption = document.createElement("figcaption");
-    caption.textContent = `${photo.category || "Photo"} Â· ${photo.name || "Photo"}`;
+    caption.textContent = `${photo.category || "Photo"} - ${photo.name || "Photo"}`;
     figure.appendChild(caption);
     gallery.appendChild(figure);
   });

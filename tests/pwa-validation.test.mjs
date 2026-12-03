@@ -52,6 +52,33 @@ test("every guided answer points to a real step and unknown model is supported",
   assert.match(read("js/guidedDiagnostics.js"), /I.m not sure yet/);
 });
 
+test("loud noise path offers stop and shop referral without diagnosing the cause", () => {
+  const context = { window: {} };
+  runInNewContext(read("js/engine/diagnostics.js"), context);
+  const tree = context.window.diagnosticTree;
+  assert.match(read("index.html"), /value="engineNoise"/);
+  assert.match(read("js/guidedDiagnostics.js"), /engineNoise: "engine_noise_triage"/);
+  assert.equal(tree.engine_noise_triage.options[0].next, "engine_noise_stop");
+  assert.equal(tree.engine_noise_triage.options[2].next, "engine_noise_pause");
+  assert.match(tree.engine_noise_stop.repairs.join(" "), /experienced small-engine shop or authorized dealer/);
+  assert.match(tree.engine_noise_stop.repairs.join(" "), /one piece of evidence, not a complete inspection/);
+  assert.match(tree.engine_noise_pause.safety.join(" "), /overwhelming/);
+  assert.match(tree.engine_noise_stop.repairs.join(" "), /150 PSI reading makes a large through-hole less likely/);
+  assert.match(tree.engine_noise_stop.repairs.join(" "), /does not prove the piston is undamaged/);
+});
+
+test("runs-and-idles with another problem routes to focused symptom checks", () => {
+  const context = { window: {} };
+  runInNewContext(read("js/engine/diagnostics.js"), context);
+  const tree = context.window.diagnosticTree;
+  assert.match(read("index.html"), /value="runsOther"/);
+  assert.match(read("js/guidedDiagnostics.js"), /runsOther: "runs_other_triage"/);
+  assert.equal(tree.runs_other_triage.options[0].next, "engine_noise_triage");
+  assert.equal(tree.runs_other_triage.options[1].next, "bog_wot_filter");
+  assert.equal(tree.runs_other_triage.options[2].next, "overheat_cooling");
+  assert.equal(tree.runs_other_triage.options[3].next, "smoke_mix");
+});
+
 test("complaint field text follows the active readable text and control colors", () => {
   const styles = read("css/style.css");
   assert.match(styles, /#diagnosticsView input, #diagnosticsView select, #diagnosticsView textarea/);
@@ -78,14 +105,23 @@ test("all local page, manifest, and service-worker resources exist", () => {
   }
 });
 
+test("the included Node server binds to localhost and defaults to port 8000", () => {
+  const server = read("dev-server.mjs");
+  assert.match(server, /host = "127\.0\.0\.1"/);
+  assert.match(server, /port = 8000/);
+  assert.match(server, /Content-Type/);
+  assert.match(server, /2-Stroke Tech Assistant: http:\/\/localhost:8000/);
+});
+
 test("the service worker caches all first-release modules and refreshes the app cache", () => {
   const worker = read("service-worker.js");
 
-  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v16"/);
+  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v17"/);
   assert.match(worker, /"\.\/js\/guidedDiagnostics\.js"/);
   assert.match(worker, /"\.\/js\/equipmentWorkspace\.js"/);
   assert.match(worker, /"\.\/js\/storage\/records\.js"/);
   assert.match(worker, /"\.\/js\/storage\/database\.js"/);
+  assert.match(worker, /"\.\/js\/storage\/photos\.js"/);
   assert.match(worker, /"\.\/js\/settings\.js"/);
   assert.match(worker, /"\.\/js\/pro\/upgradeModal\.js"/);
   assert.match(worker, /"\.\/js\/pro\/knowledgeBase\.js"/);

@@ -32,6 +32,7 @@
       <button class="nav-item" type="button" data-view="advancedView"><span aria-hidden="true">◎</span>Technician Checks </button>
       <button class="nav-item" type="button" data-view="serviceLogView"><span aria-hidden="true">▤</span>Service Records </button>
       <button class="nav-item" type="button" data-view="knowledgeView"><span aria-hidden="true">▧</span>Parts &amp; Reference </button>
+      <button class="nav-item" type="button" data-view="researchView"><span aria-hidden="true">⌕</span>Research Library</button>
     </div>
     <p class="menu-group-label menu-group-secondary">APP</p>
     <div class="menu-items">
@@ -84,6 +85,7 @@
           <button class="home-action-card" type="button" data-view="advancedView" data-technician-only><span class="action-icon" aria-hidden="true">◎</span><span class="action-copy"><strong>Compare symptoms</strong><small>Rank possible causes from what you observe</small></span><span class="action-arrow" aria-hidden="true">→</span></button>
           <button class="home-action-card" type="button" data-view="serviceLogView"><span class="action-icon" aria-hidden="true">▤</span><span class="action-copy"><strong>Service records</strong><small>Capture the machine and work completed</small></span><span class="action-arrow" aria-hidden="true">→</span></button>
           <button class="home-action-card" type="button" data-view="knowledgeView"><span class="action-icon" aria-hidden="true">▧</span><span class="action-copy"><strong>Parts &amp; reference</strong><small>Learn common systems and identify components</small></span><span class="action-arrow" aria-hidden="true">→</span></button>
+          <button class="home-action-card" type="button" data-view="researchView"><span class="action-icon" aria-hidden="true">⌕</span><span class="action-copy"><strong>Equipment research</strong><small>Capture sources and review equipment intelligence</small></span><span class="action-arrow" aria-hidden="true">→</span></button>
           <button class="home-action-card" type="button" data-view="settingsView"><span class="action-icon" aria-hidden="true">⚙</span><span class="action-copy"><strong>Field settings</strong><small>Adjust text size, contrast, and glove mode</small></span><span class="action-arrow" aria-hidden="true">→</span></button>
         </div>
         <p class="home-note"><span class="note-dot"></span> Start with the symptom. Confirm repairs with the correct service information for your make and model.</p>
@@ -119,6 +121,13 @@
         <label for="customerComplaint">What did the operator say?</label>
         <textarea id="customerComplaint" rows="2" placeholder="For example: “It runs for a few minutes, then dies.”"></textarea>
 
+        <label for="diagnosticObservations">Checks already done / observations (optional)</label>
+        <textarea id="diagnosticObservations" rows="3" placeholder="Record readings with units and test conditions, plus visible findings. These are observations, not a confirmed cause."></textarea>
+
+        <label for="diagnosticPhotos">Diagnosis photos (optional)</label>
+        <input id="diagnosticPhotos" type="file" accept="image/*" capture="environment" multiple>
+        <small class="field-help">Photos are resized and saved with this diagnosis on this device.</small>
+
         <label for="symptom">Starting Symptom</label>
 
         <select id="symptom">
@@ -147,6 +156,14 @@
 
           <option value="smoke">
             Excessive Smoke
+          </option>
+
+          <option value="engineNoise">
+            Loud or Clunking Engine Noise
+          </option>
+
+          <option value="runsOther">
+            Runs and Idles, but Has Another Problem
           </option>
 
           <option value="unsure">I am not sure yet</option>
@@ -336,8 +353,17 @@
           <textarea id="serviceWork" rows="3"></textarea>
           <label for="serviceParts">Parts replaced (one per line)</label>
           <textarea id="serviceParts" rows="2"></textarea>
+          <label for="serviceTests">Test results (one per line)</label>
+          <textarea id="serviceTests" rows="2" placeholder="For example: Cold start, hot restart, idle, and full throttle"></textarea>
           <label for="serviceOutcome">After-repair result</label>
           <textarea id="serviceOutcome" rows="2" placeholder="What happened after the repair was tested?"></textarea>
+          <label for="servicePhotosCategory">Photo type</label>
+          <select id="servicePhotosCategory"><option value="diagnosis">Diagnosis / repair progress</option><option value="before">Before repair</option><option value="after">After repair</option></select>
+          <label for="servicePhotos">Attach repair photos (optional)</label>
+          <input id="servicePhotos" type="file" accept="image/*" capture="environment" multiple>
+          <label class="checkbox-label"><input id="serviceOutcomeVerified" type="checkbox"> I verified this repair outcome</label>
+          <label for="serviceVerifiedBy">Verified by</label>
+          <input id="serviceVerifiedBy" autocomplete="name" placeholder="Technician name">
           <button id="saveServiceRecordBtn" type="submit">Save repair progress</button>
           <button id="cancelServiceEditBtn" class="quiet-action" type="button" hidden>Cancel resume</button>
         </form>
@@ -357,6 +383,14 @@
           <button id="historySearchUpgrade" class="quiet-action" type="button">Unlock searchable history</button>
           <p class="knowledge-note">A diagnosis with an unknown cause stays labeled as a suggestion until a repair finding is confirmed.</p>
           <div id="serviceRecordList" class="history-list" aria-live="polite"></div>
+        </section>
+
+        <section class="history-section" aria-labelledby="repairKnowledgeHeading">
+          <h3 id="repairKnowledgeHeading">Verified repair knowledge</h3>
+          <p class="knowledge-note">Only completed repair records with a confirmed finding, a recorded test outcome, and a named verifier appear here.</p>
+          <label for="repairKnowledgeSearch">Search verified repairs</label>
+          <input id="repairKnowledgeSearch" type="search" placeholder="Search model, symptom, finding, part, or test">
+          <div id="repairKnowledgeList" class="history-list" aria-live="polite"></div>
         </section>
       </section>
     </div>
@@ -518,6 +552,70 @@
 
       </section>
 
+    </div>
+
+    <div id="researchView" class="view hidden">
+      <section class="card">
+        <p class="eyebrow">LOCAL RESEARCH WORKSPACE</p>
+        <h2>Equipment Intelligence</h2>
+        <p class="knowledge-note">Build sourced records for US equipment models, manuals, specifications, parts, fitment, shared components, failures, and market signals. Records are saved on this device and included in app backups.</p>
+        <p id="researchStatus" role="status" aria-live="polite"></p>
+
+        <section class="reference-library-section" aria-labelledby="researchSourcesHeading">
+          <h3 id="researchSourcesHeading">Sources</h3>
+          <p class="knowledge-note">Record where a finding came from, when it was accessed, and any usage or retention limits.</p>
+          <form id="researchSourceForm" class="record-form">
+            <label for="researchSourceType">Source type</label>
+            <select id="researchSourceType" required>
+              <option value="">Choose type</option><option value="oem-manual">OEM manual</option><option value="parts-catalog">Parts catalog</option><option value="service-bulletin">Service bulletin</option><option value="manufacturer-site">Manufacturer site</option><option value="aftermarket-catalog">Aftermarket catalog</option><option value="repair-report">Repair report</option><option value="market-source">Market source</option><option value="other">Other</option>
+            </select>
+            <label for="researchSourceTitle">Source title</label><input id="researchSourceTitle" required>
+            <label for="researchSourcePublisher">Publisher</label><input id="researchSourcePublisher">
+            <label for="researchSourceUrl">URL</label><input id="researchSourceUrl" type="url">
+            <label for="researchSourceLocation">Page, section, or catalog entry</label><input id="researchSourceLocation">
+            <label for="researchSourceDate">Publication date, if known</label><input id="researchSourceDate" type="date">
+            <label for="researchSourceMarket">Market or geography</label><input id="researchSourceMarket" value="US">
+            <label for="researchSourceRights">Rights or access notes</label><input id="researchSourceRights" placeholder="Public link, licensed catalog, do not redistribute, etc.">
+            <label for="researchSourceNotes">Research notes</label><textarea id="researchSourceNotes" rows="2"></textarea>
+            <button type="submit">Save source</button>
+          </form>
+          <div id="researchSourceList" class="reference-list" aria-live="polite"></div>
+        </section>
+
+        <section class="reference-library-section" aria-labelledby="researchClaimsHeading">
+          <h3 id="researchClaimsHeading">Evidence and claims</h3>
+          <p class="knowledge-note">Every claim can capture model and serial applicability, related parts, a metric and time period. Verified claims require a source and a named reviewer. Draft claims are not used as diagnostic instructions.</p>
+          <form id="researchClaimForm" class="record-form">
+            <label for="researchClaimType">Claim category</label>
+            <select id="researchClaimType" required>
+              <option value="">Choose category</option><option value="equipment">Equipment model</option><option value="specification">Specification</option><option value="manual">Manual or diagram</option><option value="part">OEM or aftermarket part</option><option value="fitment">Fitment or interchange</option><option value="shared-component">Shared engine or component</option><option value="failure">Common failure</option><option value="market-signal">Popularity or sales signal</option><option value="other">Other</option>
+            </select>
+            <label for="researchClaimStatement">Finding or claim</label><input id="researchClaimStatement" required>
+            <label for="researchClaimDetails">Evidence details and method</label><textarea id="researchClaimDetails" rows="3"></textarea>
+            <label for="researchClaimMake">Make</label><input id="researchClaimMake">
+            <label for="researchClaimModel">Model</label><input id="researchClaimModel">
+            <label for="researchClaimYear">Model year or range</label><input id="researchClaimYear">
+            <label for="researchClaimSerial">Exact serial number, if applicable</label><input id="researchClaimSerial">
+            <label for="researchClaimSubject">Engine, carburetor, component, or product family</label><input id="researchClaimSubject">
+            <label for="researchClaimPart">Related part number</label><input id="researchClaimPart">
+            <label for="researchClaimRelatedModel">Related model or interchange target</label><input id="researchClaimRelatedModel">
+            <label for="researchClaimSpecKey">Specification key, if applicable</label><select id="researchClaimSpecKey"><option value="">None</option><option value="compression-minimum">Minimum compression</option></select>
+            <label for="researchClaimNumericValue">Numeric specification value</label><input id="researchClaimNumericValue" type="number" step="any">
+            <label for="researchClaimUnit">Specification unit</label><input id="researchClaimUnit" placeholder="PSI">
+            <label for="researchClaimMetric">Metric name (for market or failure data)</label><input id="researchClaimMetric" placeholder="e.g. marketplace review count, reported repair cases">
+            <label for="researchClaimMetricValue">Metric value or range</label><input id="researchClaimMetricValue">
+            <label for="researchClaimPeriod">Metric time period or sample</label><input id="researchClaimPeriod" placeholder="e.g. 2024–2026; 18 repair records">
+            <label for="researchClaimGeography">Geography</label><input id="researchClaimGeography" value="US">
+            <label for="researchClaimSources">Supporting sources (select one or more)</label><select id="researchClaimSources" multiple size="4" aria-describedby="researchSourceHelp"></select>
+            <small id="researchSourceHelp">Add and save a source above before recording a claim.</small>
+            <label for="researchClaimConfidence">Confidence (0–100)</label><input id="researchClaimConfidence" type="number" min="0" max="100" value="50" required>
+            <label for="researchClaimReviewer">Reviewer name</label><input id="researchClaimReviewer">
+            <label class="checkbox-label"><input id="researchClaimVerified" type="checkbox"> Save as verified after review</label>
+            <button type="submit">Save research claim</button>
+          </form>
+          <div id="researchClaimList" class="reference-list" aria-live="polite"></div>
+        </section>
+      </section>
     </div>
 
     <!-- SETTINGS -->
@@ -725,6 +823,11 @@
       <input id="equipmentCarburetorModel">
       <label for="equipmentSerialNumber">Serial number (optional)</label>
       <input id="equipmentSerialNumber">
+      <label for="equipmentConditionNotes">Arrival condition notes (optional)</label>
+      <textarea id="equipmentConditionNotes" rows="3" placeholder="Describe visible condition, damage, and anything received with the unit."></textarea>
+      <label for="equipmentIntakePhotos">Arrival photos (optional)</label>
+      <input id="equipmentIntakePhotos" type="file" accept="image/*" capture="environment" multiple>
+      <small class="field-help">Photos are optional. You can save the unit and start diagnosis without taking any.</small>
       <button type="submit">Save equipment</button>
     </form>
   </div>

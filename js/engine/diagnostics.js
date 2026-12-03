@@ -337,6 +337,100 @@ const diagnosticTree = {
       "Check choke operation",
       "Verify fuel mixture"
     ]
+  },
+
+  // =====================================
+  // RUNS AND IDLES, BUT HAS ANOTHER ISSUE
+  // =====================================
+
+  runs_other_triage: {
+    question: "What other problem are you noticing while it runs and idles?",
+    why: "Choose the closest symptom. A new loud or clunking engine noise should be treated cautiously even if the machine still runs.",
+    options: [
+      { text: "Loud, clunking, or knocking noise", next: "engine_noise_triage" },
+      { text: "Loss of power or bogging", next: "bog_wot_filter" },
+      { text: "Overheating", next: "overheat_cooling" },
+      { text: "Excessive smoke", next: "smoke_mix" },
+      { text: "Something else or I am unsure", next: "runs_other_unlisted" }
+    ]
+  },
+
+  runs_other_unlisted: {
+    diagnosis: "Save the additional symptom and choose a safe next step",
+    repairs: [
+      "Record what is happening, when it occurs, and any checks or measurements already completed.",
+      "Do not treat a symptom description or measurement alone as a confirmed failure.",
+      "If the issue seems internal, worsens, or you feel stuck, pause and contact an experienced small-engine mechanic or authorized dealer."
+    ],
+    safety: ["Stop using the machine if it develops a loud mechanical noise, loses power suddenly, overheats, or feels unsafe."]
+  },
+
+  // =====================================
+  // LOUD OR CLUNKING ENGINE NOISE
+  // =====================================
+
+  engine_noise_triage: {
+    question: "Is the noise a new metallic clunk or knock, sudden, or paired with power loss or stalling?",
+    why: "A loud mechanical noise can worsen if the engine keeps running. This path records symptoms and safe next steps; it does not identify a cause.",
+    safety: ["If the noise is loud, metallic, sudden, or the engine is losing power, stop the engine and do not restart it for testing."],
+    options: [
+      { text: "Yes, or I am concerned", next: "engine_noise_stop" },
+      { text: "No, it is a light rattle only", next: "engine_noise_external" },
+      { text: "I am not sure", next: "engine_noise_pause" }
+    ]
+  },
+
+  engine_noise_stop: {
+    diagnosis: "Stop operation and arrange a mechanical inspection",
+    repairs: [
+      "Do not keep running or restart the engine to reproduce a loud or metallic noise.",
+      "Let the machine cool. Record when the sound began, operating conditions, power changes, prior work, readings, and photos.",
+      "A compression reading is one piece of evidence, not a complete inspection. A 150 PSI reading makes a large through-hole less likely if the test was performed correctly, but it does not prove the piston is undamaged or identify dark spots seen through the spark plug hole.",
+      "Carbon or shadows can make a view through the spark plug hole hard to interpret. Do not call a spot a hole from that view alone; have an experienced technician inspect it using the exact model procedure if the condition is uncertain.",
+      "Because major internal engine work may require specialized tools and experience, have an experienced small-engine shop or authorized dealer inspect it."
+    ],
+    safety: ["Do not run the machine with the muffler, guards, or covers removed.", "If you feel frustrated or unsure, pause here and ask an experienced mechanic or authorized dealer for help."]
+  },
+
+  engine_noise_external: {
+    question: "With the engine stopped, cool, and ignition disabled, do you see a clearly loose or damaged external cover, guard, fan housing, or muffler?",
+    why: "Only check parts that are accessible without dismantling the engine. Do not run it with exhaust or protective parts removed.",
+    safety: ["Keep the engine off and allow hot exhaust parts to cool completely before looking."],
+    options: [
+      { text: "Yes, I found a loose or damaged external part", next: "engine_noise_external_found" },
+      { text: "No, or the sound source is unclear", next: "engine_noise_internal" },
+      { text: "I do not feel comfortable checking", next: "engine_noise_pause" }
+    ]
+  },
+
+  engine_noise_external_found: {
+    diagnosis: "External part needs attention; the noise cause is not confirmed",
+    repairs: [
+      "Record which part is loose or damaged and attach a photo if useful.",
+      "Use the exact model service instructions to repair or replace it, then reinstall all guards and exhaust parts.",
+      "If the noise remains, returns, or you are uncertain about the repair, stop and have a shop inspect the machine."
+    ],
+    safety: ["Do not operate with a guard, cover, or muffler removed or damaged.", "If you feel overwhelmed, stop and contact an experienced shop or authorized dealer."]
+  },
+
+  engine_noise_internal: {
+    diagnosis: "Noise source is unknown; refer for experienced mechanical inspection",
+    repairs: [
+      "Do not continue diagnosis by running the engine or dismantling internal components without the exact service procedure and experience.",
+      "Save the complaint, observations, measurements, and photos with this machine's history.",
+      "Have an experienced small-engine shop or authorized dealer assess possible internal engine work."
+    ],
+    safety: ["Stop if you feel frustrated or overwhelmed. The next step can be a call to an experienced mechanic or authorized dealer."]
+  },
+
+  engine_noise_pause: {
+    diagnosis: "Pause diagnosis and get help when you are ready",
+    repairs: [
+      "Save what you know; an unknown answer is not a diagnosis.",
+      "Keep the engine off if the noise is loud, metallic, sudden, or its source is unclear.",
+      "Ask an experienced small-engine mechanic or authorized dealer to guide the next step."
+    ],
+    safety: ["You can stop here. Do not feel pressured to continue a check that feels unsafe or overwhelming."]
   }
 
 };

@@ -6,7 +6,7 @@ import {
 } from "./records.js";
 
 const DATABASE_NAME = "twoStrokeTechAssistant";
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
 let databasePromise = null;
 
 function requestResult(request) {
@@ -52,6 +52,17 @@ export function openAppDatabase() {
       }
       if (!database.objectStoreNames.contains("technicalReferences")) {
         const store = database.createObjectStore("technicalReferences", { keyPath: "id" });
+        store.createIndex("reviewStatus", "reviewStatus", { unique: false });
+        store.createIndex("makeModel", ["make", "model"], { unique: false });
+      }
+      if (!database.objectStoreNames.contains("researchSources")) {
+        const store = database.createObjectStore("researchSources", { keyPath: "id" });
+        store.createIndex("sourceType", "sourceType", { unique: false });
+        store.createIndex("accessedAt", "accessedAt", { unique: false });
+      }
+      if (!database.objectStoreNames.contains("researchClaims")) {
+        const store = database.createObjectStore("researchClaims", { keyPath: "id" });
+        store.createIndex("claimType", "claimType", { unique: false });
         store.createIndex("reviewStatus", "reviewStatus", { unique: false });
         store.createIndex("makeModel", ["make", "model"], { unique: false });
       }

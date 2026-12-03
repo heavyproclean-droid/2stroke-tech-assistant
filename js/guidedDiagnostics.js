@@ -1,4 +1,5 @@
 import { createDiagnosticSession } from "./storage/records.js";
+import { preparePhotos } from "./storage/photos.js";
 
 function addText(parent, tag, className, value) {
   const element = document.createElement(tag);
@@ -25,9 +26,11 @@ export function initializeGuidedDiagnostics({
   const beginButton = document.getElementById("beginGuidedDiagnosis");
   const symptomSelect = document.getElementById("symptom");
   const complaintInput = document.getElementById("customerComplaint");
+  const observationsInput = document.getElementById("diagnosticObservations");
   const questions = document.getElementById("questions");
   const result = document.getElementById("diagnosticResult");
   const status = document.getElementById("guidedDiagnosisStatus");
+  const photoInput = document.getElementById("diagnosticPhotos");
 
   if (!beginButton || !symptomSelect || !questions || !result) return;
 
@@ -39,28 +42,40 @@ export function initializeGuidedDiagnostics({
     overheat: "overheat_cooling",
     bogging: "bog_wot_filter",
     smoke: "smoke_mix",
-    unsure: "not_sure_start"
+    unsure: "not_sure_start",
+    engineNoise: "engine_noise_triage",
+    runsOther: "runs_other_triage"
   };
 
   const saveRun = async ({ node = null, outcome = "incomplete" } = {}) => {
     if (!currentRun || currentRun.saved) return;
-    currentRun.saved = true;
     const equipmentId = getEquipmentId?.() || null;
     const references = getVerifiedReferences?.(equipmentId) || [];
+    let photos;
+    try {
+      photos = await preparePhotos(photoInput?.files, "diagnosis");
+    } catch (error) {
+      photos = [];
+      if (status) status.textContent = `${error.message || "Photos could not be attached."} The diagnosis will still be saved.`;
+    }
+    currentRun.saved = true;
     const session = createDiagnosticSession({
       equipmentId,
       startedAt: currentRun.startedAt,
       customerComplaint: currentRun.customerComplaint,
+      technicianObservations: currentRun.technicianObservations,
       startingSymptom: currentRun.startingSymptom,
       answers: currentRun.answers,
       suggestedCause: node?.diagnosis || "",
       suggestedChecks: node?.repairs || [],
       outcome: node ? "needs-verification" : outcome,
-      sourceReferenceIds: references.map(reference => reference.id)
+      sourceReferenceIds: references.map(reference => reference.id),
+      photos
     });
 
     try {
       await saveSession?.(session);
+      if (photoInput) photoInput.value = "";
       if (status) status.textContent = "Diagnosis saved on this device.";
       onSaved?.(session);
       return session;
@@ -181,11 +196,13 @@ export function initializeGuidedDiagnostics({
     currentRun = {
       startedAt: new Date().toISOString(),
       customerComplaint: complaintInput?.value.trim() || "",
+      technicianObservations: observationsInput?.value.trim() || "",
       startingSymptom: symptom,
       answers: [],
       nodeStack: [startingNode],
       saved: false
     };
+    if (photoInput) photoInput.value = "";
     if (status) status.textContent = "Answer what you can. Choose “I’m not sure yet” instead of guessing.";
     showQuestion(startingNode);
   });

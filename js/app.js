@@ -17,7 +17,9 @@ import {
   shouldOfferCarburetorGuide
 } from "./pro/carburetorGuide.js";
 import { initializeEquipmentWorkspace } from "./equipmentWorkspace.js";
+import { initializeResearchWorkspace } from "./researchWorkspace.js";
 import { createDiagnosticSession } from "./storage/records.js";
+import { preparePhotos } from "./storage/photos.js";
 import { initializeGuidedDiagnostics } from "./guidedDiagnostics.js";
 
 /* =====================================
@@ -592,7 +594,7 @@ if (
 
   runAdvancedBtn.addEventListener(
     "click",
-    () => {
+    async () => {
 
       const state =
         buildDiagnosticState();
@@ -624,10 +626,14 @@ if (
       const rankedResults =
         scoreEngine(state);
       const priorWorkEntry = getPriorWorkEntry();
+      const photoInput = document.getElementById("diagnosticPhotos");
+      const photos = await preparePhotos(photoInput?.files, "diagnosis").catch(() => []);
+      if (photoInput) photoInput.value = "";
 
       void equipmentWorkspace?.saveDiagnosticSession(createDiagnosticSession({
         equipmentId: selectedEquipmentId,
         customerComplaint: document.getElementById("customerComplaint")?.value || "",
+        technicianObservations: document.getElementById("diagnosticObservations")?.value || "",
         startingSymptom: "technician-review",
         answers: Object.entries(diagnosticState)
           .filter(([, answer]) => answer !== null)
@@ -642,7 +648,8 @@ if (
         priorWork: priorWorkEntry ? [priorWorkEntry] : [],
         suggestedCause: rankedResults[0]?.name || "",
         suggestedChecks: rankedResults[0]?.inspections || [],
-        outcome: "needs-verification"
+        outcome: "needs-verification",
+        photos
       })).catch(error => console.error("Could not save technician diagnostic:", error));
 
       advancedResults.replaceChildren();
@@ -807,6 +814,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initializeSettingsUI();
   applySettings();
   initializeKnowledgeBase();
+  initializeResearchWorkspace();
   initializeLocalAccessControls();
   initializeFeedback();
   initializeCarburetorGuide();

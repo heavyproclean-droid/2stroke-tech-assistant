@@ -3,10 +3,13 @@ export const APP_RECORD_STORES = [
   "diagnosticSessions",
   "serviceRecords",
   "technicalReferences",
+  "researchSources",
+  "researchClaims",
   "appMeta"
 ];
 
-export const BACKUP_FORMAT_VERSION = 1;
+export const BACKUP_FORMAT_VERSION = 2;
+export const LEGACY_BACKUP_FORMAT_VERSION = 1;
 
 function createId(prefix) {
   const randomId = globalThis.crypto?.randomUUID?.();
@@ -34,6 +37,8 @@ export function createEquipmentProfile(input, now = new Date().toISOString()) {
     engineModel: String(input.engineModel || "").trim(),
     carburetorModel: String(input.carburetorModel || "").trim(),
     serialNumber: String(input.serialNumber || "").trim(),
+    intakeConditionNotes: String(input.intakeConditionNotes || "").trim(),
+    photos: Array.isArray(input.photos) ? input.photos : [],
     createdAt: input.createdAt || now,
     updatedAt: now
   };
@@ -57,12 +62,17 @@ export function createDiagnosticSession(input, now = new Date().toISOString()) {
     sourceReferenceIds: Array.isArray(input.sourceReferenceIds)
       ? input.sourceReferenceIds
       : [],
+    photos: Array.isArray(input.photos) ? input.photos : [],
     createdAt: now,
     updatedAt: now
   };
 }
 
 export function createServiceRecord(input, now = new Date().toISOString()) {
+  const verifiedBy = String(input.verifiedBy || "").trim();
+  const outcome = String(input.outcome || "").trim();
+  const confirmedFinding = String(input.confirmedFinding || "").trim();
+  const testResults = Array.isArray(input.testResults) ? input.testResults : [];
   return {
     id: input.id || createId("service"),
     equipmentId: input.equipmentId || null,
@@ -74,10 +84,14 @@ export function createServiceRecord(input, now = new Date().toISOString()) {
     nextStep: String(input.nextStep || "").trim(),
     customerComplaint: String(input.customerComplaint || "").trim(),
     checksPerformed: Array.isArray(input.checksPerformed) ? input.checksPerformed : [],
-    confirmedFinding: String(input.confirmedFinding || "").trim(),
+    confirmedFinding,
     workPerformed: String(input.workPerformed || "").trim(),
     partsReplaced: Array.isArray(input.partsReplaced) ? input.partsReplaced : [],
-    outcome: String(input.outcome || "").trim(),
+    testResults,
+    outcome,
+    outcomeVerified: Boolean(input.outcomeVerified && verifiedBy && outcome && confirmedFinding && testResults.length && input.status === "completed"),
+    verifiedBy,
+    photos: Array.isArray(input.photos) ? input.photos : [],
     notes: String(input.notes || "").trim(),
     legacyMachineLabel: String(input.legacyMachineLabel || "").trim(),
     legacyDate: String(input.legacyDate || "").trim(),
@@ -85,6 +99,25 @@ export function createServiceRecord(input, now = new Date().toISOString()) {
     createdAt: input.createdAt || now,
     updatedAt: now
   };
+}
+
+export function searchVerifiedRepairKnowledge(serviceRecords, equipmentProfiles, query = "", equipment = null) {
+  const terms = normalizeEquipmentText(query).split(/\s+/).filter(Boolean);
+  const profiles = new Map(equipmentProfiles.map(profile => [profile.id, profile]));
+  const normalized = value => normalizeEquipmentText(value);
+  return serviceRecords.filter(record => {
+    if (!record.outcomeVerified || !record.verifiedBy || !record.confirmedFinding || !record.testResults?.length ||
+      !record.outcome || record.status !== "completed") return false;
+    const profile = profiles.get(record.equipmentId);
+    if (!profile?.make || !profile?.model) return false;
+    if (equipment && (normalized(profile.make) !== normalized(equipment.make) || normalized(profile.model) !== normalized(equipment.model))) return false;
+    const searchable = normalized([
+      profile.make, profile.model, profile.engineModel, record.customerComplaint,
+      record.confirmedFinding, record.workPerformed, (record.partsReplaced || []).join(" "),
+      (record.testResults || []).join(" "), record.outcome
+    ].join(" "));
+    return terms.every(term => searchable.includes(term));
+  }).map(record => ({ record, equipment: profiles.get(record.equipmentId) }));
 }
 
 export function createTechnicalReference(input, now = new Date().toISOString()) {
@@ -130,6 +163,77 @@ export function createTechnicalReference(input, now = new Date().toISOString()) 
     reviewedBy,
     reviewStatus: canVerify && input.reviewStatus === "verified" ? "verified" : "draft",
     verifiedAt: canVerify && input.reviewStatus === "verified" ? (input.verifiedAt || now) : "",
+    createdAt: input.createdAt || now,
+    updatedAt: now
+  };
+}
+
+const RESEARCH_CLAIM_TYPES = ["equipment", "specification", "manual", "part", "fitment", "shared-component", "failure", "market-signal", "other"];
+
+export function createResearchSource(input, now = new Date().toISOString()) {
+  return {
+    id: input.id || createId("source"),
+    sourceType: requiredText(input.sourceType, "Source type"),
+    title: requiredText(input.title, "Source title"),
+    publisher: String(input.publisher || "").trim(),
+    url: String(input.url || "").trim(),
+    sourceLocation: String(input.sourceLocation || "").trim(),
+    publicationDate: String(input.publicationDate || "").trim(),
+    accessedAt: input.accessedAt || now,
+    market: String(input.market || "US").trim(),
+    rightsNotes: String(input.rightsNotes || "").trim(),
+    notes: String(input.notes || "").trim(),
+    createdAt: input.createdAt || now,
+    updatedAt: now
+  };
+}
+
+export function createResearchClaim(input, now = new Date().toISOString()) {
+  const claimType = requiredText(input.claimType, "Claim type");
+  if (!RESEARCH_CLAIM_TYPES.includes(claimType)) throw new Error("Choose a supported research claim type.");
+  const reviewStatus = ["draft", "verified", "rejected"].includes(input.reviewStatus) ? input.reviewStatus : "draft";
+  const confidence = Number(input.confidence ?? 0);
+  if (!Number.isFinite(confidence) || confidence < 0 || confidence > 100) {
+    throw new Error("Confidence must be between 0 and 100.");
+  }
+  const sources = Array.isArray(input.sourceIds) ? [...new Set(input.sourceIds.filter(Boolean))] : [];
+  const reviewer = String(input.reviewer || "").trim();
+  const statement = requiredText(input.statement, "Claim");
+  const specificationKey = String(input.specificationKey || "").trim();
+  const rawNumericValue = input.numericValue;
+  const numericValue = rawNumericValue === "" || rawNumericValue === null || rawNumericValue === undefined ? null : Number(rawNumericValue);
+  const unit = String(input.unit || "").trim();
+  if (numericValue !== null && !Number.isFinite(numericValue)) throw new Error("Enter a valid numeric value for this claim.");
+  if (specificationKey === "compression-minimum" && (numericValue === null || numericValue <= 0 || unit.toLocaleLowerCase() !== "psi")) {
+    throw new Error("A compression minimum needs a positive PSI value.");
+  }
+  if (reviewStatus === "verified" && (!sources.length || !reviewer)) {
+    throw new Error("A verified claim needs at least one source and a named reviewer.");
+  }
+  return {
+    id: input.id || createId("claim"),
+    claimType,
+    make: String(input.make || "").trim(),
+    model: String(input.model || "").trim(),
+    modelYear: String(input.modelYear || "").trim(),
+    serialApplicability: String(input.serialApplicability || "").trim(),
+    subject: String(input.subject || "").trim(),
+    statement,
+    details: String(input.details || "").trim(),
+    relatedPartNumber: String(input.relatedPartNumber || "").trim(),
+    relatedModel: String(input.relatedModel || "").trim(),
+    specificationKey,
+    numericValue,
+    unit,
+    metric: String(input.metric || "").trim(),
+    metricValue: String(input.metricValue || "").trim(),
+    timePeriod: String(input.timePeriod || "").trim(),
+    geography: String(input.geography || "US").trim(),
+    sourceIds: sources,
+    confidence,
+    reviewStatus,
+    reviewer,
+    reviewedAt: reviewStatus === "verified" ? (input.reviewedAt || now) : "",
     createdAt: input.createdAt || now,
     updatedAt: now
   };
@@ -201,7 +305,7 @@ export function validateAppBackup(backup) {
   if (!backup || backup.app !== "2-Stroke Tech Assistant") {
     throw new Error("This file is not a 2-Stroke Tech Assistant backup.");
   }
-  if (backup.formatVersion !== BACKUP_FORMAT_VERSION) {
+  if (![LEGACY_BACKUP_FORMAT_VERSION, BACKUP_FORMAT_VERSION].includes(backup.formatVersion)) {
     throw new Error("This backup version is not supported by this app.");
   }
   if (!backup.records || typeof backup.records !== "object") {
@@ -209,12 +313,16 @@ export function validateAppBackup(backup) {
   }
 
   for (const storeName of APP_RECORD_STORES) {
-    if (!Array.isArray(backup.records[storeName])) {
+    if (!Array.isArray(backup.records[storeName]) && !(backup.formatVersion === LEGACY_BACKUP_FORMAT_VERSION && ["researchSources", "researchClaims"].includes(storeName))) {
       throw new Error(`The backup is missing the ${storeName} record list.`);
     }
-    if (backup.records[storeName].some(record => !record || typeof record.id !== "string")) {
+    if (Array.isArray(backup.records[storeName]) && backup.records[storeName].some(record => !record || typeof record.id !== "string")) {
       throw new Error(`The ${storeName} list contains an invalid record.`);
     }
+  }
+  if (backup.formatVersion === LEGACY_BACKUP_FORMAT_VERSION) {
+    backup.records.researchSources ||= [];
+    backup.records.researchClaims ||= [];
   }
   return backup;
 }

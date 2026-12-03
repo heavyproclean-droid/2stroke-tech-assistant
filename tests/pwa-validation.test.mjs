@@ -78,14 +78,23 @@ test("all local page, manifest, and service-worker resources exist", () => {
   }
 });
 
+test("the included Node server binds to localhost and defaults to port 8000", () => {
+  const server = read("dev-server.mjs");
+  assert.match(server, /host = "127\.0\.0\.1"/);
+  assert.match(server, /port = 8000/);
+  assert.match(server, /Content-Type/);
+  assert.match(server, /2-Stroke Tech Assistant: http:\/\/localhost:8000/);
+});
+
 test("the service worker caches all first-release modules and refreshes the app cache", () => {
   const worker = read("service-worker.js");
 
-  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v16"/);
+  assert.match(worker, /const CACHE_NAME = "2stroke-tech-v17"/);
   assert.match(worker, /"\.\/js\/guidedDiagnostics\.js"/);
   assert.match(worker, /"\.\/js\/equipmentWorkspace\.js"/);
   assert.match(worker, /"\.\/js\/storage\/records\.js"/);
   assert.match(worker, /"\.\/js\/storage\/database\.js"/);
+  assert.match(worker, /"\.\/js\/storage\/photos\.js"/);
   assert.match(worker, /"\.\/js\/settings\.js"/);
   assert.match(worker, /"\.\/js\/pro\/upgradeModal\.js"/);
   assert.match(worker, /"\.\/js\/pro\/knowledgeBase\.js"/);

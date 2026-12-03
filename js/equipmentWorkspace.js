@@ -10,8 +10,10 @@ import {
   createServiceRecord,
   createTechnicalReference,
   findLegacyEquipmentMatches,
-  isReferenceVerifiedForEquipment
+  isReferenceVerifiedForEquipment,
+  searchVerifiedRepairKnowledge
 } from "./storage/records.js";
+import { preparePhotos, renderPhotos } from "./storage/photos.js";
 
 const MAX_FREE_EQUIPMENT = 1;
 
@@ -45,11 +47,22 @@ function splitLines(value) {
   return String(value || "").split(/\r?\n/).map(line => line.trim()).filter(Boolean);
 }
 
+async function attachPhotos(input, category, existing, setStatus) {
+  try {
+    return await preparePhotos(input?.files, category, existing || []);
+  } catch (error) {
+    setStatus(`${error.message || "Photos could not be attached."} The record will still be saved without new photos.`, true);
+    return existing || [];
+  }
+}
+
 export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagnose, onStatus }) {
   let equipmentProfiles = [];
   let serviceRecords = [];
   let diagnosticSessions = [];
   let technicalReferences = [];
+  let researchSources = [];
+  let researchClaims = [];
   let selectedEquipmentId = null;
   let linkingLegacyRecordId = null;
 
@@ -62,6 +75,8 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
   const legacyList = byId("legacyServiceRecords");
   const historySearch = byId("historySearch");
   const historySearchUpgrade = byId("historySearchUpgrade");
+  const repairKnowledgeSearch = byId("repairKnowledgeSearch");
+  const repairKnowledgeList = byId("repairKnowledgeList");
   const referenceList = byId("technicalReferenceList");
   const referenceForm = byId("technicalReferenceForm");
 
@@ -106,6 +121,8 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
     byId("equipmentEngineModel").value = profile?.engineModel || "";
     byId("equipmentCarburetorModel").value = profile?.carburetorModel || "";
     byId("equipmentSerialNumber").value = profile?.serialNumber || "";
+    byId("equipmentConditionNotes").value = profile?.intakeConditionNotes || "";
+    byId("equipmentIntakePhotos").value = "";
     byId("equipmentModalTitle").textContent = profile ? "Edit equipment" : "Add equipment";
     equipmentModal.classList.remove("hidden");
     byId("equipmentNickname").focus();
@@ -131,6 +148,8 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
       heading.textContent = profile.nickname;
       card.appendChild(heading);
       addText(card, "p", "equipment-model", [profile.make, profile.model].filter(Boolean).join(" ") || "Make and model not recorded");
+      if (profile.intakeConditionNotes) addText(card, "p", "record-detail", `Arrival condition: ${profile.intakeConditionNotes}`);
+      renderPhotos(card, profile.photos);
       const details = [
         profile.equipmentType,
         profile.year,
@@ -236,6 +255,7 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
         addText(entry, "p", "", item.session.customerComplaint || item.session.startingSymptom || "No complaint recorded.");
         if (item.session.suggestedCause) addText(entry, "p", "", `Possible cause: ${item.session.suggestedCause}`);
         if (item.session.confirmedFinding) addText(entry, "p", "", `Confirmed finding: ${item.session.confirmedFinding}`);
+        renderPhotos(entry, item.session.photos);
         (item.session.measurements || []).forEach(measurement => {
           const condition = measurement.condition && measurement.condition !== "unknown" ? ` (${measurement.condition})` : "";
           addText(entry, "p", "record-detail", `${measurement.name}: ${measurement.value} ${measurement.unit}${condition}${measurement.method ? `; method: ${measurement.method}` : ""}`);
@@ -283,6 +303,9 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
         if (item.record.workPerformed) addText(entry, "p", "", `Work: ${item.record.workPerformed}`);
         if (item.record.partsReplaced.length) addText(entry, "p", "", `Parts: ${item.record.partsReplaced.join(", ")}`);
         if (item.record.outcome) addText(entry, "p", "", `Outcome: ${item.record.outcome}`);
+        if (item.record.testResults?.length) addText(entry, "p", "record-detail", `Test results: ${item.record.testResults.join(" · ")}`);
+        if (item.record.outcomeVerified) addText(entry, "p", "record-detail", `Outcome verified by ${item.record.verifiedBy || "technician"}`);
+        renderPhotos(entry, item.record.photos);
         if (item.record.nextStep) addText(entry, "p", "record-detail", `Next step: ${item.record.nextStep}`);
         if (item.record.notes) addText(entry, "p", "record-detail", item.record.notes);
         if (item.record.status && item.record.status !== "completed") {
@@ -297,7 +320,11 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
             byId("serviceFinding").value = item.record.confirmedFinding || "";
             byId("serviceWork").value = item.record.workPerformed || "";
             byId("serviceParts").value = (item.record.partsReplaced || []).join("\n");
+            byId("serviceTests").value = (item.record.testResults || []).join("\n");
             byId("serviceOutcome").value = item.record.outcome || "";
+            byId("serviceOutcomeVerified").checked = Boolean(item.record.outcomeVerified);
+            byId("serviceVerifiedBy").value = item.record.verifiedBy || "";
+            byId("servicePhotosCategory").value = "diagnosis";
             byId("saveServiceRecordBtn").textContent = "Update repair progress";
             byId("cancelServiceEditBtn").hidden = false;
             byId("serviceRecordForm").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -306,6 +333,30 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
         }
       }
       serviceList.appendChild(entry);
+    });
+  }
+
+  function renderVerifiedRepairKnowledge() {
+    if (!repairKnowledgeList) return;
+    repairKnowledgeList.replaceChildren();
+    const matches = searchVerifiedRepairKnowledge(serviceRecords, equipmentProfiles, repairKnowledgeSearch?.value || "");
+    if (!matches.length) {
+      addText(repairKnowledgeList, "p", "empty-state", "No verified repair record matches this search yet. Complete and verify a repair to add reusable shop knowledge.");
+      return;
+    }
+    matches.forEach(({ record, equipment }) => {
+      const card = document.createElement("article");
+      card.className = "history-card verified-reference";
+      addText(card, "p", "reference-status", `Verified repair · ${equipment.make} ${equipment.model}`);
+      addText(card, "h4", "", record.confirmedFinding);
+      if (record.customerComplaint) addText(card, "p", "", `Reported problem: ${record.customerComplaint}`);
+      if (record.workPerformed) addText(card, "p", "", `Repair: ${record.workPerformed}`);
+      if (record.partsReplaced?.length) addText(card, "p", "", `Parts: ${record.partsReplaced.join(", ")}`);
+      if (record.testResults?.length) addText(card, "p", "", `Tests: ${record.testResults.join(" · ")}`);
+      addText(card, "p", "", `Verified outcome: ${record.outcome}`);
+      addText(card, "p", "reference-source", `Verified by ${record.verifiedBy} · ${dateLabel(record.occurredAt)}`);
+      renderPhotos(card, record.photos);
+      repairKnowledgeList.appendChild(card);
     });
   }
 
@@ -355,20 +406,44 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
     }
   }
 
+  function getVerifiedResearchClaims(equipmentId) {
+    const equipment = equipmentProfiles.find(profile => profile.id === equipmentId);
+    if (!equipment?.make || !equipment?.model) return [];
+    const same = (left, right) => String(left || "").trim().toLocaleLowerCase() === String(right || "").trim().toLocaleLowerCase();
+    return researchClaims.filter(claim => {
+      if (claim.reviewStatus !== "verified" || !claim.reviewer || !claim.sourceIds?.length) return false;
+      if (!claim.sourceIds.some(id => researchSources.some(source => source.id === id))) return false;
+      if (!same(claim.make, equipment.make) || !same(claim.model, equipment.model)) return false;
+      if (claim.modelYear) {
+        const year = Number(equipment.year);
+        const range = claim.modelYear.match(/^(\d{4})\s*[-–]\s*(\d{4})$/);
+        const applies = range
+          ? Number.isFinite(year) && year >= Number(range[1]) && year <= Number(range[2])
+          : same(claim.modelYear, equipment.year);
+        if (!applies) return false;
+      }
+      if (claim.serialApplicability && !same(claim.serialApplicability, equipment.serialNumber)) return false;
+      return true;
+    });
+  }
+
   async function refresh() {
     try {
       const migration = await migrateLegacyServiceLogs();
-      [equipmentProfiles, serviceRecords, diagnosticSessions, technicalReferences] = await Promise.all([
+      [equipmentProfiles, serviceRecords, diagnosticSessions, technicalReferences, researchSources, researchClaims] = await Promise.all([
         listRecords("equipmentProfiles"),
         listRecords("serviceRecords"),
         listRecords("diagnosticSessions"),
-        listRecords("technicalReferences")
+        listRecords("technicalReferences"),
+        listRecords("researchSources"),
+        listRecords("researchClaims")
       ]);
       renderEquipment();
       renderServiceFormOptions();
       renderLegacyRecords();
       renderHistory();
       renderReferences();
+      renderVerifiedRepairKnowledge();
       const message = migration.migrated
         ? `${migration.migrated} older service log${migration.migrated === 1 ? " was" : "s were"} preserved. Review possible machine matches below.`
         : `${equipmentProfiles.length} machine${equipmentProfiles.length === 1 ? "" : "s"} saved on this device.`;
@@ -413,6 +488,8 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
         engineModel: byId("equipmentEngineModel").value,
         carburetorModel: byId("equipmentCarburetorModel").value,
         serialNumber: byId("equipmentSerialNumber").value,
+        intakeConditionNotes: byId("equipmentConditionNotes").value,
+        photos: await attachPhotos(byId("equipmentIntakePhotos"), "intake", existing?.photos || [], setStatus),
         createdAt: existing?.createdAt
       });
       await saveRecord("equipmentProfiles", profile);
@@ -459,13 +536,21 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
         confirmedFinding: byId("serviceFinding").value,
         workPerformed: byId("serviceWork").value,
         partsReplaced: splitLines(byId("serviceParts").value),
-        outcome: byId("serviceOutcome").value
+        testResults: splitLines(byId("serviceTests").value),
+        outcome: byId("serviceOutcome").value,
+        outcomeVerified: byId("serviceOutcomeVerified").checked,
+        verifiedBy: byId("serviceVerifiedBy").value,
+        photos: await attachPhotos(byId("servicePhotos"), byId("servicePhotosCategory").value, existing?.photos || [], setStatus)
       });
       await saveRecord("serviceRecords", record);
       serviceForm.reset();
       byId("serviceOccurredAt").value = new Date().toISOString().slice(0, 10);
       byId("serviceRecordId").value = "";
       byId("serviceStatus").value = "in-progress";
+      byId("serviceTests").value = "";
+      byId("serviceOutcomeVerified").checked = false;
+      byId("serviceVerifiedBy").value = "";
+      byId("servicePhotos").value = "";
       byId("saveServiceRecordBtn").textContent = "Save repair progress";
       byId("cancelServiceEditBtn").hidden = true;
       await refresh();
@@ -482,11 +567,16 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
     byId("serviceRecordId").value = "";
     byId("serviceOccurredAt").value = new Date().toISOString().slice(0, 10);
     byId("serviceStatus").value = "in-progress";
+    byId("serviceTests").value = "";
+    byId("serviceOutcomeVerified").checked = false;
+    byId("serviceVerifiedBy").value = "";
+    byId("servicePhotos").value = "";
     byId("saveServiceRecordBtn").textContent = "Save repair progress";
     byId("cancelServiceEditBtn").hidden = true;
   });
 
   historySearch?.addEventListener("input", renderHistory);
+  repairKnowledgeSearch?.addEventListener("input", renderVerifiedRepairKnowledge);
   historySearchUpgrade?.addEventListener("click", () => onRequirePro?.("Searchable Machine History"));
   historySearch?.addEventListener("focus", () => {
     if (!isPro()) onRequirePro?.("Searchable Machine History");
@@ -556,6 +646,7 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
   if (byId("serviceOccurredAt")) {
     byId("serviceOccurredAt").value = new Date().toISOString().slice(0, 10);
   }
+  window.addEventListener("research-records-updated", () => { void refresh(); });
 
   return {
     refresh,
@@ -569,12 +660,29 @@ export function initializeEquipmentWorkspace({ hasFeature, onRequirePro, onDiagn
         Number.isFinite(item.numericValue) &&
         isReferenceVerifiedForEquipment(item, equipment)
       );
-      return reference?.numericValue ?? null;
+      if (reference) return reference.numericValue;
+      const claim = getVerifiedResearchClaims(equipmentId).find(item =>
+        item.specificationKey === "compression-minimum" && item.unit.toLocaleLowerCase() === "psi" && Number.isFinite(item.numericValue)
+      );
+      return claim?.numericValue ?? null;
     },
     getVerifiedReferencesForEquipment: equipmentId => {
       const equipment = equipmentProfiles.find(profile => profile.id === equipmentId);
       if (!equipment) return [];
-      return technicalReferences.filter(reference => isReferenceVerifiedForEquipment(reference, equipment));
+      const established = technicalReferences.filter(reference => isReferenceVerifiedForEquipment(reference, equipment));
+      const research = getVerifiedResearchClaims(equipmentId)
+        .filter(claim => ["specification", "manual", "failure"].includes(claim.claimType))
+        .map(claim => {
+          const source = researchSources.find(item => claim.sourceIds.includes(item.id));
+          return {
+            id: claim.id,
+            content: [claim.statement, claim.details].filter(Boolean).join(" "),
+            sourceTitle: source?.title || "Research source",
+            sourceLocation: source?.sourceLocation || "Location not recorded",
+            reviewedBy: claim.reviewer
+          };
+        });
+      return [...established, ...research];
     },
     getSelectedEquipmentId: () => selectedEquipmentId,
     setSelectedEquipmentId: id => {

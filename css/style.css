@@ -668,7 +668,7 @@ body.menu-open { overflow: hidden; }
 .record-form label, #diagnosticsView label, #advancedView label, #equipmentForm label, #technicalReferenceForm label { font-weight: 650; }
 .record-form input, .record-form select, .record-form textarea,
 #diagnosticsView input, #diagnosticsView select, #diagnosticsView textarea,
-#advancedView input, #advancedView select, #equipmentForm input, #equipmentForm select,
+#advancedView input, #advancedView select, #equipmentForm input, #equipmentForm select, #equipmentForm textarea,
 #technicalReferenceForm input, #technicalReferenceForm select, #technicalReferenceForm textarea {
   width: 100%; min-height: 44px; border: 1px solid var(--border, #b9c1ca); border-radius: 9px;
   padding: 10px 12px; font: inherit; color: var(--text-color, #1a1a1a); background: var(--control-bg, #fff);
@@ -689,6 +689,10 @@ body.menu-open { overflow: hidden; }
 .equipment-modal-content { width: min(640px, 100%); max-height: 90vh; overflow: auto; padding: 24px; border-radius: 16px; background: var(--surface-color, #fff); color: var(--text-color, #1a1a1a); }
 .equipment-modal-content form { display: grid; gap: 10px; }
 .equipment-modal-content .field-help { display: block; margin: -7px 0 2px; color: var(--muted-color, #69717c); font-size: .84rem; line-height: 1.4; }
+.photo-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin: 12px 0; }
+.photo-gallery figure { margin: 0; min-width: 0; }
+.photo-gallery img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--border-color); border-radius: 9px; background: var(--surface-alt); }
+.photo-gallery figcaption { margin-top: 4px; color: var(--muted-color); font-size: .75rem; overflow-wrap: anywhere; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent, #f58220); outline-offset: 2px; }
 body.technician-mode .home-mode-control { border-color: var(--accent, #f58220); }
 @media (max-width: 620px) {
